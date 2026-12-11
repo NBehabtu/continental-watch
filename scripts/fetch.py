@@ -256,8 +256,29 @@ def in_africa(lat, lon):
     return True
 
 
+AIR_SOURCES = ["https://api.adsb.lol/v2/mil", "https://opendata.adsb.fi/api/v2/mil"]
+
+
 def build_air():
-    j = json.loads(get("https://api.adsb.lol/v2/mil", 25))
+    raw, seen, now, used = [], set(), None, []
+    for src in AIR_SOURCES:
+        try:
+            j = json.loads(get(src, 25))
+        except Exception as e:  # noqa: BLE001
+            print(f"aircraft source failed: {src}: {str(e)[:80]}")
+            continue
+        used.append(src)
+        now = now or j.get("now")
+        for a in j.get("ac", j.get("aircraft", [])):
+            h = str(a.get("hex", "")).lower()
+            if h and h not in seen:
+                seen.add(h)
+                raw.append(a)
+    if not used:
+        raise ValueError("no aircraft source answered")
+    if isinstance(now, (int, float)) and now < 1e11:
+        now = int(now * 1000)
+    j = {"ac": raw, "now": now}
     out = []
     for a in j.get("ac", []):
         lat, lon = a.get("lat"), a.get("lon")
@@ -268,7 +289,7 @@ def build_air():
             "r": a.get("r") or "", "lat": round(lat, 4), "lon": round(lon, 4),
             "alt": a.get("alt_baro"), "gs": a.get("gs"), "track": a.get("track"), "seen": a.get("seen"),
         })
-    print(f"adsb.lol military aircraft worldwide: {len(j.get('ac', []))}, over Africa: {len(out)}")
+    print(f"military aircraft worldwide: {len(raw)} from {len(used)} source(s), over Africa: {len(out)}")
     return out, j.get("now") or NOW_MS
 
 
