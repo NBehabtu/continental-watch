@@ -268,6 +268,7 @@ def build_air():
             "r": a.get("r") or "", "lat": round(lat, 4), "lon": round(lon, 4),
             "alt": a.get("alt_baro"), "gs": a.get("gs"), "track": a.get("track"), "seen": a.get("seen"),
         })
+    print(f"adsb.lol military aircraft worldwide: {len(j.get('ac', []))}, over Africa: {len(out)}")
     return out, j.get("now") or NOW_MS
 
 
@@ -302,6 +303,9 @@ def main():
     meta["seconds"] = round(time.time() - t0, 1)
     write("meta.json", meta)
     ok_feeds = sum(1 for s in meta["feeds"].values() if s.get("ok"))
+    for fid, st in meta["feeds"].items():
+        if not st.get("ok"):
+            print(f"feed failed: {fid}: {st.get('err')}")
     print(f"feeds {ok_feeds}/{len(meta['feeds'])} · events {meta['events']} · air {meta['air']} · {meta['seconds']}s")
 
 
