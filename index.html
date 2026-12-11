@@ -72,10 +72,10 @@ button{cursor:pointer}
 <style>
 .status{grid-area:status;justify-self:center;align-self:start;display:flex;flex-wrap:wrap;justify-content:center;padding:4px 6px;width:max-content;max-width:100%}
 .status::after{content:'';position:absolute;left:18px;right:18px;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(69,216,255,.7),transparent);pointer-events:none}
-.st{padding:8px 13px;border:0;background:none;text-align:left;color:inherit}
-.st .lbl{letter-spacing:.14em}
+.st{padding:8px 11px;border:0;background:none;text-align:left;color:inherit}
+.st .lbl{letter-spacing:.12em;font-size:10px}
 .st+.st{border-left:1px solid var(--line)}
-.st b{display:block;margin-top:3px;font:700 22px/1.1 var(--disp);letter-spacing:.03em;color:var(--head);white-space:nowrap}
+.st b{display:block;margin-top:3px;font:700 20px/1.1 var(--disp);letter-spacing:.03em;color:var(--head);white-space:nowrap}
 .st b.hot{color:var(--red);text-shadow:0 0 14px rgba(255,59,92,.4)}
 .st b.cy{color:var(--cy);text-shadow:0 0 14px rgba(69,216,255,.35)}
 button.st:hover b{text-decoration:underline;text-underline-offset:4px}
@@ -459,7 +459,7 @@ function detect(text){let s=norm(text);const f=new Set();for(const x of ALI){if(
 const SEC=/(^|[^a-z])(attack(s|ed|ers)?|clash(es|ed)?|kill(ed|ing|ings)?|dead|deaths?|drones?|air ?strikes?|shelling|militias?|militants?|rebels?|insurgen(ts?|cy)|jihadists?|terror(ist|ists|ism)?|coup|putsch|junta|protests?|protesters|riots?|bomb(s|ing|ings)?|explosions?|ambush(ed)?|kidnap(ped|ping|pings)?|abduct(ed|ion|ions)?|massacres?|fighting|offensive|ceasefire|truce|troops|soldiers|armed|army|military|violence|unrest|siege|displaced|refugees?|attaques?|affrontements?|tues|morts|frappes?|milices?|rebelles|d?jihadistes?|coup d'etat|junte|manifestations?|enlevements?|combats|cessez-le-feu|armee|militaires|violences|deplaces|refugies|insecurite)(?=[^a-z]|$)/;
 const topicRe={};
 function matchT(topic,text){const k=norm(topic).replace(/"/g,'').trim();if(!k)return false;const re=topicRe[k]||(topicRe[k]=new RegExp('(^|[^a-z0-9])'+escRe(k).replace(/\s+/g,'\\s+')+'(?=[^a-z0-9]|$)'));return re.test(norm(text))}
-function mkItem(u,t,x,d,f){if(!t)return null;let c=detect(t+' . '+x);const sec=SEC.test(norm(t+' '+x));if(!c.length&&(f[5]===1||(f[5]===2&&!sec)))return null;if(!c.length&&f[6])c=[f[6]];return{u,t,x,d,s:f[1],f:f[0],g:f[3],l:f[4],c,sec}}
+function mkItem(u,t,x,d,f){if(!t)return null;let c=detect(t+' . '+x);const sec=SEC.test(norm(t+' '+x));if(!c.length&&(f[5]===1||(f[5]===2&&!sec)))return null;let h=false;if(!c.length&&f[6]){c=[f[6]];h=true}return{u,t,x,d,s:f[1],f:f[0],g:f[3],l:f[4],c,sec,h}}
 
 /* ---------- state ---------- */
 const S={items:[],feedStat:{},api:{},meta:null,gdacs:[],quakes:[],out:{},events:[],air:[],airNow:0,att:{},attSec:{},evC:{},
@@ -526,9 +526,10 @@ async function loadGeo(){
 }
 
 function attention(){
-  const cut=Date.now()-48*HOUR,n={},s={};
-  for(const it of S.items){if(it.d<cut)continue;for(const c of it.c){n[c]=(n[c]||0)+1;if(it.sec)s[c]=(s[c]||0)+1}}
-  S.att=n;S.attSec=s;
+  /* stories a national outlet doesn't place are tagged with its home country but left out of coverage counts */
+  const cut=Date.now()-48*HOUR,n={},s={},sa={};
+  for(const it of S.items){if(it.d<cut)continue;for(const c of it.c){if(it.sec)sa[c]=(sa[c]||0)+1;if(it.h)continue;n[c]=(n[c]||0)+1;if(it.sec)s[c]=(s[c]||0)+1}}
+  S.att=n;S.attSec=s;S.secAll=sa;
   const e={};for(const ev of S.events)e[ev.iso]=(e[ev.iso]||0)+num(ev.n,1);S.evC=e;
 }
 function paint(){
@@ -686,7 +687,7 @@ const hzList=iso=>S.gdacs.filter(h=>h.c.includes(iso));
 
 /* ---------- early signals ---------- */
 function signals(){
-  const rows=Object.values(CO).map(c=>{const iso=c.i3,sec=S.attSec[iso]||0,ev=S.evC[iso]||0,net=outList(iso).length,hz=hzList(iso).filter(h=>h.alert!=='Green');
+  const rows=Object.values(CO).map(c=>{const iso=c.i3,sec=(S.secAll||{})[iso]||0,ev=S.evC[iso]||0,net=outList(iso).length,hz=hzList(iso).filter(h=>h.alert!=='Green');
     return{iso,sec,ev,net,hz,score:sec*3+Math.min(ev,240)/4+Math.min(net,4)*4+hz.length*5}}).filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,8);
   const max=rows.length?rows[0].score:1;
   $('#sig').innerHTML=rows.length?rows.map((r,i)=>{const why=[r.sec?`<em>${r.sec} security</em>`:'',r.ev?`${r.ev} events`:'',r.net?`net ${r.net}`:'',...r.hz.map(h=>esc(HZN[h.type]||h.type)),SUSP[r.iso]?'<span class="su">AU-suspended</span>':''].filter(Boolean).join(' · ');
