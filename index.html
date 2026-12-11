@@ -669,15 +669,17 @@ async function loadOutages(){
   const now=Math.floor(Date.now()/1000);
   try{
     const j=await getJSON(`https://api.ioda.inetintel.cc.gatech.edu/v2/outages/events?from=${now-7*86400}&until=${now}&entityType=country&limit=2000`,40000);
-    const out={};
-    for(const e of j.data||[]){const i3=BY2[String(e.location||'').split('/')[1]];if(!i3||num(e.duration)<3600)continue;(out[i3]=out[i3]||[]).push({start:num(e.start)*1000,dur:num(e.duration),src:e.datasource,score:num(e.score)})}
+    const out={},long=(j.data||[]).filter(e=>num(e.duration)>=3600),bucket={};
+    /* a signal that starts in dozens of countries in the same half hour is a measurement artifact, not a shutdown */
+    for(const e of long){const k=Math.round(num(e.start)/1800);(bucket[k]=bucket[k]||new Set()).add(e.location)}
+    for(const e of long){const i3=BY2[String(e.location||'').split('/')[1]];if(!i3||bucket[Math.round(num(e.start)/1800)].size>=5)continue;(out[i3]=out[i3]||[]).push({start:num(e.start)*1000,dur:num(e.duration),src:e.datasource,score:num(e.score)})}
     for(const k in out)out[k].sort((a,b)=>b.start-a.start);
     S.out=out;S.api.ioda={ok:true,n:Object.keys(out).length,at:Date.now()};
   }catch(e){S.api.ioda={ok:false,err:e.message,at:Date.now()}}
   G.net.clearLayers();
   for(const [iso,ev] of Object.entries(S.out)){const c=CO[iso];
     L.marker([c.lat,c.lon],{icon:L.divIcon({className:'dv',html:`<span class="net">${NETSVG}${ev.length}</span>`,iconSize:null}),title:'Internet disruption signals: '+c.name,zIndexOffset:200})
-     .bindPopup(()=>`<div class="pt red">Internet disruption · IODA</div><b>${esc(c.name)}</b><br>${ev.slice(0,5).map(e=>`<span class="pm">${esc(when(e.start))} · ${Math.max(1,Math.round(e.dur/3600))} h · ${esc(NETSRC[e.src]||e.src)}</span>`).join('<br>')}<br><a href="https://ioda.inetintel.cc.gatech.edu/country/${esc(c.i2)}" target="_blank" rel="noopener">Open in IODA</a>`).addTo(G.net)}
+     .bindPopup(()=>`<div class="pt red">Internet disruption · IODA</div><b>${esc(c.name)}</b><br>${ev.slice(0,5).map(e=>`<span class="pm">${esc(when(e.start))} · ${Math.max(1,Math.round(e.dur/3600))} h · ${esc(NETSRC[e.src]||e.src)}</span>`).join('<br>')}<br><span class="pm">Signals over an hour; ones that hit many countries at once are left out.</span><br><a href="https://ioda.inetintel.cc.gatech.edu/country/${esc(c.i2)}" target="_blank" rel="noopener">Open in IODA</a>`).addTo(G.net)}
 }
 const outList=iso=>S.out[iso]||[];
 const hzList=iso=>S.gdacs.filter(h=>h.c.includes(iso));
