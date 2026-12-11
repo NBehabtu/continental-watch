@@ -48,7 +48,7 @@ def ms(dt):
 def feeds_from_index():
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     block = src.split("/*FEEDS*/", 1)[1].split("/*END FEEDS*/", 1)[0]
-    rows = re.findall(r"\['([^']+)','([^']+)','([^']+)','(af|in)','(en|fr)',([01])\]", block)
+    rows = re.findall(r"\['([^']+)','([^']+)','([^']+)','(af|in)','(en|fr)',([0-2])(?:,'[A-Z]{3}')?\]", block)
     return [{"id": r[0], "name": r[1], "url": r[2]} for r in rows]
 
 
