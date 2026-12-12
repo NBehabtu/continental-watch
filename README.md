@@ -16,6 +16,8 @@ A live, open-source map of Africa built for Alex: an ERM view (trigger signals, 
 - **News feeds:** edit the `FEEDS` list in `index.html` (one feed per line). The fetch script reads the same list.
 - **AU suspensions, peace operations, regional bodies, REC membership:** edit `SUSP`, `OPS`, `RECS`, `RECM` and `RECNOTE` in `index.html`.
 - **ERM trigger keywords:** edit `TRIG` (domains) and `ACT` (responders) in `index.html`. They are fixed, current as of December 2026.
+- **NPR podcasts:** edit the `PODS` list in `index.html`; the fetch script reads it too.
+- **Emblem and icons:** `assets/`.
 - **Starter watchlist:** edit `STARTER` in `index.html`. Topics Alex adds are saved in his browser.
 - **Run now:** Actions tab → "Refresh data and publish" → Run workflow.
 

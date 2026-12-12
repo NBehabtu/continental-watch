@@ -398,6 +398,69 @@ def build_air():
     return out, j.get("now") or NOW_MS
 
 
+# ---------- NPR podcasts ----------
+ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
+
+
+def pods_from_index():
+    src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    block = src.split("/*PODS*/", 1)[1].split("/*END PODS*/", 1)[0]
+    return [{"id": a, "name": b, "url": c} for a, b, c in re.findall(r"\['([a-z0-9]+)','([^']+)','(https://[^']+)'\]", block)]
+
+
+def seconds(v):
+    v = (v or "").strip()
+    if v.isdigit():
+        return int(v)
+    total = 0
+    for part in v.split(":"):
+        if not part.isdigit():
+            return 0
+        total = total * 60 + int(part)
+    return total
+
+
+def fetch_pod(p):
+    try:
+        ch = ET.fromstring(get(p["url"], 25, binary=True)).find("channel")
+        img = next((c.get("href") for c in ch if c.tag == ITUNES + "image" and c.get("href")), "") or (ch.findtext("image/url") or "")
+        eps = []
+        for it in ch.findall("item")[:15]:
+            enc = it.find("enclosure")
+            audio = (enc.get("url") if enc is not None else "") or ""
+            if not audio.startswith("https://"):
+                continue
+            d = parse_date(it.findtext("pubDate"))
+            ep = {"t": clean(it.findtext("title")), "d": ms(d) if d else NOW_MS, "a": audio,
+                  "dur": seconds(it.findtext(ITUNES + "duration")),
+                  "x": clean(it.findtext(ITUNES + "summary") or it.findtext("description"), 280),
+                  "u": (it.findtext("link") or "").strip()}
+            ii = it.find(ITUNES + "image")
+            if ii is not None and (ii.get("href") or "").startswith("https://"):
+                ep["img"] = ii.get("href")
+            eps.append(ep)
+        if not eps:
+            raise ValueError("no episodes")
+        return {"id": p["id"], "name": p["name"], "img": img if img.startswith("https://") else "", "eps": eps}, None
+    except Exception as e:  # noqa: BLE001
+        return None, f"{p['id']}: {str(e)[:100]}"
+
+
+def build_podcasts():
+    shows, errs = [], []
+    with ThreadPoolExecutor(4) as ex:
+        for show, err in ex.map(fetch_pod, pods_from_index()):
+            if show:
+                shows.append(show)
+            else:
+                errs.append(err)
+    for e in errs:
+        print("podcast failed:", e)
+    if not shows:
+        raise ValueError("no podcast feed answered")
+    return shows
+
+
 def write(name, obj):
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:
         json.dump(obj, fh, ensure_ascii=False, separators=(",", ":"))
@@ -426,13 +489,19 @@ def main():
         meta["air"] = {"ok": True, "n": len(ac), "now": now}
     except Exception as e:  # noqa: BLE001
         meta["air"] = {"ok": False, "err": str(e)[:200]}
+    try:
+        shows = build_podcasts()
+        write("podcasts.json", {"shows": shows})
+        meta["pods"] = {"ok": True, "n": len(shows)}
+    except Exception as e:  # noqa: BLE001
+        meta["pods"] = {"ok": False, "err": str(e)[:200]}
     meta["seconds"] = round(time.time() - t0, 1)
     write("meta.json", meta)
     ok_feeds = sum(1 for s in meta["feeds"].values() if s.get("ok"))
     for fid, st in meta["feeds"].items():
         if not st.get("ok"):
             print(f"feed failed: {fid}: {st.get('err')}")
-    print(f"feeds {ok_feeds}/{len(meta['feeds'])} · events {meta['events']} · air {meta['air']} · {meta['seconds']}s")
+    print(f"feeds {ok_feeds}/{len(meta['feeds'])} · events {meta['events']} · air {meta['air']} · podcasts {meta['pods']} · {meta['seconds']}s")
 
 
 if __name__ == "__main__":

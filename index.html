@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Continental Watch</title>
-<meta name="description" content="Live open-source map of Africa: news, ERM trigger signals, elections, conflict events, disaster alerts, internet disruptions and military aircraft.">
+<meta name="description" content="Live open-source map of Africa: news, NPR podcasts, ERM trigger signals, elections, conflict events, disaster alerts, internet disruptions and military aircraft.">
 <meta name="theme-color" content="#03060c">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -43,10 +45,10 @@ button{cursor:pointer}
 .app>*{pointer-events:auto;position:relative;z-index:1}
 #map{position:fixed;inset:0;z-index:0;background:var(--bg)}
 .brand{grid-area:brand;padding:16px 18px 14px}
-.wm{margin:0;font:700 23px/1.05 var(--disp);letter-spacing:.14em;color:var(--head);text-shadow:0 0 24px rgba(69,216,255,.18)}
-.wm span{background:linear-gradient(90deg,var(--cy),var(--bl));-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand .lbl{margin-top:7px;letter-spacing:.3em}
-.greet{margin:12px 0 2px;font:600 17px/1.3 var(--body);color:var(--head)}
+.bh{display:flex;align-items:center;gap:14px}
+.emb{flex:none;width:96px;height:auto;filter:drop-shadow(0 0 16px rgba(255,190,90,.16))}
+.brand .lbl{margin-top:5px;letter-spacing:.2em}
+.greet{margin:0;font:600 17px/1.3 var(--body);color:var(--head)}
 .clocks{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
 .clocks div{font:400 10px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 .clocks b{display:block;font:700 15px/1.2 var(--mono);letter-spacing:.04em;color:var(--ice)}
@@ -58,13 +60,11 @@ button{cursor:pointer}
   body{overflow:auto}
   .app{position:static;display:flex;flex-direction:column;gap:10px;padding:10px;pointer-events:auto}
   #map{position:relative;height:58vh;min-height:340px;border-radius:var(--r);border:1px solid var(--line);order:3}
-  .brand{order:1}.status{order:2}.dock{order:4}.news{order:5}.signals{order:6}.layers{order:7}
+  .brand{order:1}.status{order:2}.bot{order:4}.news{order:5}.signals{order:6}.layers{order:7}
 }
 </style>
 <header class="brand pan">
-  <h1 class="wm">CONTINENTAL <span>WATCH</span></h1>
-  <div class="lbl">Africa · open-source picture</div>
-  <p class="greet" id="greet">Welcome, Alex.</p>
+  <div class="bh"><img class="emb" src="assets/emblem.webp" width="96" height="88" alt="Continental Watch emblem"><div><h1 class="greet" id="greet">Welcome, Alex.</h1><div class="lbl">Continental Watch · Africa</div></div></div>
   <div class="clocks" id="clocks"></div>
   <p class="upd" id="upd"><i></i>Connecting to feeds</p>
 </header>
@@ -139,7 +139,28 @@ button.st:hover b{text-decoration:underline;text-underline-offset:4px}
 </section>
 
 <style>
-.dock{grid-area:dock;justify-self:center;align-self:end;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px}
+.bot{grid-area:dock;justify-self:center;align-self:end;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
+.player{display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"art meta ctl" "bar bar bar";gap:6px 12px;align-items:center;padding:10px 12px;width:min(620px,100%)}
+.player[hidden]{display:none}
+.player>img{grid-area:art;width:46px;height:46px;border-radius:9px;object-fit:cover;background:#071021;border:1px solid var(--line)}
+.plm{grid-area:meta}
+.plm .lbl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--cy)}
+.plm b{display:block;margin-top:2px;font:600 13.5px/1.3 var(--body);color:var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plc{grid-area:ctl;display:flex;align-items:center;gap:2px}
+.plc button{position:relative;width:38px;height:38px;border:0;border-radius:9px;background:none;color:var(--ice);display:grid;place-items:center}
+.plc button:hover{color:var(--cy);background:rgba(69,216,255,.08)}
+.plc button:disabled{opacity:.35;cursor:default}
+.plc svg{width:18px;height:18px}
+.plc .pp{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--cy),var(--bl));color:#021018;box-shadow:0 8px 24px -10px rgba(30,155,255,.8)}
+.plc .pp:hover{color:#021018;background:linear-gradient(135deg,var(--cy),var(--bl));filter:brightness(1.1)}
+.plc .rate{width:auto;min-width:44px;padding:0 7px;font:700 11px var(--mono);letter-spacing:.04em}
+.plc [aria-pressed=true]{color:var(--cy);background:rgba(69,216,255,.12)}
+.plc .one{position:absolute;right:6px;bottom:5px;font:700 8px/1 var(--mono)}
+.plb{grid-area:bar;display:flex;align-items:center;gap:9px;font:400 10.5px var(--mono);color:var(--dim)}
+.plb input{flex:1;height:16px;margin:0;accent-color:var(--cy)}
+@media(max-width:900px){.bot{position:static;z-index:auto}.player{position:fixed;left:10px;right:10px;bottom:10px;width:auto;z-index:1000;background:linear-gradient(180deg,rgba(14,30,52,.96),rgba(5,11,22,.98))}body.has-player{padding-bottom:150px}}
+@media(max-width:600px){.player{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"art meta" "ctl ctl" "bar bar"}.plc{justify-content:space-between}}
+.dock{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px}
 .seg{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:10px;background:rgba(3,6,12,.5)}
 .seg button{min-height:34px;padding:0 11px;border:0;border-radius:8px;background:none;font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .seg button[aria-pressed=true]{background:rgba(69,216,255,.14);color:var(--cy);box-shadow:inset 0 0 0 1px rgba(69,216,255,.45)}
@@ -148,6 +169,21 @@ button.st:hover b{text-decoration:underline;text-underline-offset:4px}
 .attr a{color:var(--muted)}
 #map .ldg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:800;font:700 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--cy);text-shadow:0 0 12px rgba(69,216,255,.6);pointer-events:none}
 </style>
+<div class="bot">
+<section class="player pan" id="player" hidden aria-label="Podcast player">
+  <img id="plArt" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+  <div class="plm"><span class="lbl" id="plShow">NPR</span><b id="plTitle"></b></div>
+  <div class="plc">
+    <button type="button" id="plPrev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.2v14H6zM19.5 5.6v12.8L9.6 12z" fill="currentColor"/></svg></button>
+    <button type="button" id="plPlay" class="pp" aria-label="Play"></button>
+    <button type="button" id="plNext" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 5H18v14h-2.2zM4.5 5.6v12.8l9.9-6.4z" fill="currentColor"/></svg></button>
+    <button type="button" id="plRep" aria-label="Repeat: off" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1.8l4 4-4 4V7H7.5A2.5 2.5 0 0 0 5 9.5V12H3V9.5A4.5 4.5 0 0 1 7.5 5H17zM7 22.2l-4-4 4-4V17h9.5a2.5 2.5 0 0 0 2.5-2.5V12h2v2.5a4.5 4.5 0 0 1-4.5 4.5H7z" fill="currentColor"/></svg><span class="one" id="plOne" hidden>1</span></button>
+    <button type="button" id="plRate" class="rate" aria-label="Playback speed">1×</button>
+    <button type="button" id="plClose" aria-label="Close player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5L12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z" fill="currentColor"/></svg></button>
+  </div>
+  <div class="plb"><span id="plCur">0:00</span><input type="range" id="plSeek" min="0" max="1000" value="0" step="1" aria-label="Position in episode"><span id="plDur">0:00</span></div>
+  <audio id="aud" preload="metadata"></audio>
+</section>
 <nav class="dock pan" aria-label="Map controls">
   <div class="seg" id="base"><button type="button" data-b="dark">Dark</button><button type="button" data-b="sat">Satellite</button><button type="button" data-b="plain">Plain</button></div>
   <div class="seg"><button type="button" class="z" id="zo" aria-label="Zoom out">−</button><button type="button" class="z" id="zi" aria-label="Zoom in">+</button></div>
@@ -155,6 +191,7 @@ button.st:hover b{text-decoration:underline;text-underline-offset:4px}
   <button class="ghost" type="button" id="srcBtn">Sources</button>
   <div class="attr" id="attr"></div>
 </nav>
+</div>
 
 <style>
 .news{grid-area:news;display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -220,6 +257,19 @@ table.trg{width:100%;border-collapse:separate;border-spacing:3px;font:400 12px v
 .el .ty{display:block;font-size:13px;line-height:1.4;color:var(--muted)}
 .el .tags{margin-top:5px}
 .el.past{opacity:.7}
+.podh{display:flex;align-items:center;gap:12px;margin:8px 0 4px}
+.podh img{width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#071021}
+.podh b{display:block;font:700 15px/1.2 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--head)}
+.podh span{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.ep{display:grid;grid-template-columns:40px minmax(0,1fr);gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.epb{width:40px;height:40px;border-radius:50%;border:1px solid rgba(69,216,255,.5);background:rgba(69,216,255,.08);color:var(--cy);display:grid;place-items:center}
+.epb:hover{background:rgba(69,216,255,.18)}
+.epb svg{width:16px;height:16px}
+.ep.on .epb{border:0;background:linear-gradient(135deg,var(--cy),var(--bl));color:#021018}
+.ep .t{display:block;margin:3px 0 4px;font:600 14.5px/1.35 var(--body);color:var(--head)}
+.ep.on .t{color:var(--cy)}
+.ep p{margin:0;font-size:13px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ep .m .rs{color:var(--amb)}
 .refs a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
 .refs a b{display:block;font:600 14px/1.3 var(--body);color:var(--head)}
 .refs a:hover b{color:var(--cy)}
@@ -526,8 +576,8 @@ const ACT=[['AU',W("african union|union africaine|au commission|peace and securi
 const RESPONDERS=new Set(['AU','ECOWAS','IGAD','SADC','EAC','ECCAS','COMESA']);
 const ACTG={AU:a=>a.includes('AU'),RECs:a=>a.some(x=>['ECOWAS','IGAD','SADC','EAC','ECCAS','COMESA'].includes(x)),UN:a=>a.includes('UN'),EU:a=>a.includes('EU'),Mediation:a=>a.includes('Mediation')||a.includes('Envoy')};
 const ANALYSIS=new Set(['amani','crisisgroup','scr','peaceau','dppa','cmi']);
-const OUTLET={eco:f=>f.startsWith('eco_'),nyt:f=>f==='nyt'||f==='nyt_world',aj:f=>f==='aljazeera',bbc:f=>f==='bbc'||f==='bbc_world'};
-const OUTHOST={eco:'economist.com',nyt:'nytimes.com',aj:'aljazeera.com',bbc:'bbc.com'};
+const OUTLET={eco:f=>f.startsWith('eco_'),nyt:f=>f==='nyt'||f==='nyt_world',aj:f=>f==='aljazeera',bbc:f=>f==='bbc'||f==='bbc_world',npr:f=>f==='npr_world'};
+const OUTHOST={eco:'economist.com',nyt:'nytimes.com',aj:'aljazeera.com',bbc:'bbc.com',npr:'npr.org'};
 
 /* ---------- country detection in text ---------- */
 const BLOCK=['papua new guinea','new guinea','gulf of guinea','guinea pig','guinea pigs','guinea fowl','congo basin','congo river','niger river'];
@@ -559,7 +609,7 @@ function mkItem(u,t,x,d,f,img,by){
 /* ---------- state ---------- */
 const S={items:[],feedStat:{},api:{},meta:null,gdacs:[],quakes:[],out:{},events:[],air:[],airNow:0,att:{},attSec:{},evC:{},
   topics:store.get('topics',null)||STARTER.slice(),web:store.get('web',{}),webState:{},exp:new Set(),
-  tab:store.get('tab','af'),intl:store.get('intl','world'),view:store.get('view','feed'),etab:store.get('etab','trig'),edom:'',ecty:'',actg:'All',afOnly:false,elec:[],
+  tab:store.get('tab','af'),intl:store.get('intl','world'),nprm:store.get('nprm','pod'),pod:store.get('pod','sotw'),pods:[],view:store.get('view','feed'),etab:store.get('etab','trig'),edom:'',ecty:'',actg:'All',afOnly:false,elec:[],
   region:'All',q:'',sec:false,country:null,
   layers:Object.assign({att:true,ev:true,air:true,susp:true,ops:true,unof:false,recs:matchMedia('(min-width:901px)').matches,hz:true,eq:true,net:true},store.get('layers',{})),
   base:store.get('base','dark'),key:store.get('key',''),loadedAt:0,cached:false};
@@ -840,7 +890,7 @@ async function webRun(){
 }
 
 /* ---------- side panel ---------- */
-const VIEWS={feed:[['af','African press'],['in','International'],['watch','Watchlist'],['eco','Economist'],['nyt','NYT'],['aj','Al Jazeera'],['bbc','BBC']],erm:[['trig','Triggers'],['resp','Response'],['elec','Elections'],['anal','Analysis'],['ref','References']]};
+const VIEWS={feed:[['af','African press'],['in','International'],['watch','Watchlist'],['eco','Economist'],['nyt','NYT'],['aj','Al Jazeera'],['bbc','BBC'],['npr','NPR']],erm:[['trig','Triggers'],['resp','Response'],['elec','Elections'],['anal','Analysis'],['ref','References']]};
 const REGIONS=['All','North','West','Central','East','Southern'];
 const topicsFor=it=>S.topics.filter(t=>matchT(t,it.t+' '+it.x));
 const ctyTags=c=>c.map(i=>`<button class="tag" type="button" data-iso="${i}">${esc(CO[i].name)}</button>`).join('');
@@ -909,7 +959,7 @@ function renderCounts(){
   set('af',S.items.filter(i=>i.k&&i.g==='af'&&i.d>=day).length);
   set('in',S.intl==='world'?worldItems().filter(i=>i.d>=day).length:S.items.filter(i=>i.k&&i.g==='in'&&i.d>=day).length);
   set('watch',S.items.filter(it=>it.d>=day&&topicsFor(it).length).length);
-  for(const k of ['eco','nyt','aj','bbc'])set(k,outletItems(k).filter(i=>i.d>=day).length);
+  for(const k of ['eco','nyt','aj','bbc','npr'])set(k,outletItems(k).filter(i=>i.d>=day).length);
   set('trig',trigItems().length);set('resp',respItems().length);set('elec',upcomingElec(90).length);set('anal',analItems().length);
 }
 function renderCtrls(){
@@ -918,7 +968,11 @@ function renderCtrls(){
   let h=S.view==='feed'&&S.tab==='in'?'<div class="row" style="width:100%;margin:0 0 2px">'+chip('data-intl','world','World',S.intl==='world')+chip('data-intl','africa','Africa coverage',S.intl==='africa')+'</div>':'';
   if(!worldMode)h+=REGIONS.map(r=>chip('data-r',r,r,S.region===r)).join('');
   if(S.view==='feed'&&(S.tab==='af'||(S.tab==='in'&&!worldMode)))h+=chip('data-sec','1','Security',S.sec,'sec');
-  if(S.view==='feed'&&OUTLET[S.tab])h+=chip('data-afo','1','Africa only',S.afOnly);
+  if(S.view==='feed'&&S.tab==='npr'){
+    h='<div class="row" style="width:100%;margin:0 0 2px">'+chip('data-nprm','pod','Podcasts',S.nprm==='pod')+chip('data-nprm','news','Headlines',S.nprm==='news')+'</div>';
+    if(S.nprm==='pod')h+=PODS.filter(p=>S.pods.some(x=>x.id===p[0])).map(p=>chip('data-pod',p[0],p[1],S.pod===p[0])).join('');
+  }
+  if(S.view==='feed'&&OUTLET[S.tab]&&!(S.tab==='npr'&&S.nprm==='pod'))h+=chip('data-afo','1','Africa only',S.afOnly);
   if(S.view==='erm'&&S.etab==='trig')h+='<div class="row" style="width:100%;margin-top:2px">'+chip('data-dom','','All domains',!S.edom)+Object.entries(TRIG).map(([k,d])=>chip('data-dom',k,d.s,S.edom===k)).join('')+'</div>';
   if(S.view==='erm'&&S.etab==='resp')h+='<div class="row" style="width:100%;margin-top:2px">'+['All','AU','RECs','UN','EU','Mediation'].map(k=>chip('data-actg',k,k==='Mediation'?'Envoys and mediation':k,S.actg===k)).join('')+'</div>';
   if(S.view==='erm'&&S.ecty&&(S.etab==='trig'||S.etab==='resp'))h+='<div class="row" style="width:100%;margin-top:2px">'+chip('data-ecty','',`${CO[S.ecty].name} ×`,true)+'</div>';
@@ -942,6 +996,7 @@ function renderList(){
   if(S.view==='erm'){el.innerHTML={trig:trigHTML,resp:respHTML,elec:elecHTML,anal:analHTML,ref:refHTML}[S.etab]();footer();return}
   if(S.tab==='watch'){el.innerHTML=watchHTML();footer();return}
   if(S.tab==='in'&&S.intl==='world'){el.innerHTML=worldHTML();footer();return}
+  if(S.tab==='npr'&&S.nprm==='pod'){el.innerHTML=podsHTML();footer();return}
   if(OUTLET[S.tab]){
     const list=outletItems(S.tab).filter(it=>(!S.afOnly||it.c.length)&&inRegion(it)&&qMatch(it));
     el.innerHTML=(S.tab==='eco'?'<p class="note">Previews come from The Economist\'s public feeds; the full articles may need a subscription.</p>':'')+
@@ -1098,7 +1153,7 @@ function openSources(){
   const st=(k)=>{const s=S.api[k];return s?(s.ok?(s.n!=null?`${s.n} in Africa`:'loaded'):s.err):'not loaded yet'};
   $('#dlgBody').innerHTML=`<div class="top"><h2>Sources and settings</h2><button class="ghost" type="button" data-close="1">Close</button></div>`+
   `<h3>News feeds</h3><ul>${FEEDS.map(f=>{const s=S.feedStat[f[0]];return row(s?s.ok:null,f[1],s?(s.ok?`${s.n} items`:s.err):'not loaded yet')}).join('')}</ul>`+
-  `<h3>Map data</h3><ul>${row(S.api.ev?S.api.ev.ok:null,'GDELT conflict events',st('ev'))}${row(S.api.air?S.api.air.ok:null,'adsb.lol military aircraft',st('air'))}${row(S.api.gdacs?S.api.gdacs.ok:null,'GDACS disaster alerts',st('gdacs'))}${row(S.api.usgs?S.api.usgs.ok:null,'USGS earthquakes',st('usgs'))}${row(S.api.ioda?S.api.ioda.ok:null,'IODA internet outages',st('ioda'))}${row(S.api.geo?S.api.geo.ok:null,'Natural Earth borders',st('geo'))}${row(S.api.elec?S.api.elec.ok:null,'Africa Elects election calendar',S.api.elec?(S.api.elec.ok?`${S.api.elec.n} elections`:S.api.elec.err):'not loaded yet')}<li><span class="dot"></span>Wikipedia country summaries</li><li><span class="dot"></span>${S.key?'Google News':'GDELT'} watchlist search</li></ul>`+
+  `<h3>Map data</h3><ul>${row(S.api.ev?S.api.ev.ok:null,'GDELT conflict events',st('ev'))}${row(S.api.air?S.api.air.ok:null,'adsb.lol military aircraft',st('air'))}${row(S.api.gdacs?S.api.gdacs.ok:null,'GDACS disaster alerts',st('gdacs'))}${row(S.api.usgs?S.api.usgs.ok:null,'USGS earthquakes',st('usgs'))}${row(S.api.ioda?S.api.ioda.ok:null,'IODA internet outages',st('ioda'))}${row(S.api.geo?S.api.geo.ok:null,'Natural Earth borders',st('geo'))}${row(S.api.pods?S.api.pods.ok:null,'NPR podcasts',S.api.pods?(S.api.pods.ok?`${S.api.pods.n} shows`:S.api.pods.err):'not loaded yet')}${row(S.api.elec?S.api.elec.ok:null,'Africa Elects election calendar',S.api.elec?(S.api.elec.ok?`${S.api.elec.n} elections`:S.api.elec.err):'not loaded yet')}<li><span class="dot"></span>Wikipedia country summaries</li><li><span class="dot"></span>${S.key?'Google News':'GDELT'} watchlist search</li></ul>`+
   `<h3>How it works</h3><p>Every 30 minutes a GitHub Action reads the news feeds, the last 24 hours of GDELT conflict and unrest events in Africa, and military aircraft positions from adsb.lol, then republishes this site. Disaster alerts, earthquakes, internet outages and country summaries load straight from their sources when the page opens. If the server copy is missing or stale, the page reads the feeds itself through rss2json.</p>`+
   `<p>Country shading counts headlines that name each country, so it shows coverage, not events. GDELT events are machine-coded from news reports and can misplace or double-count; open the linked articles before relying on one. Military aircraft only appear when they broadcast ADS-B and a volunteer receiver hears them, which leaves large gaps over Africa.</p>`+
   `<p>The ERM view sorts African headlines into four trigger domains (governance and elections, political violence, peace processes, cross-border spillover) and flags AU, REC, UN and EU response activity, using keyword rules in English and French. It points to stories worth reading; it doesn't score risk.</p>`+
@@ -1126,6 +1181,9 @@ $('#body').addEventListener('click',e=>{
   else if(t.dataset.sec){S.sec=!S.sec;renderTabs();renderList()}
   else if(t.dataset.afo){S.afOnly=!S.afOnly;renderTabs();renderList()}
   else if(t.dataset.intl){S.intl=t.dataset.intl;store.set('intl',S.intl);renderTabs();renderList()}
+  else if(t.dataset.nprm){S.nprm=t.dataset.nprm;store.set('nprm',S.nprm);renderTabs();renderList()}
+  else if(t.dataset.pod){S.pod=t.dataset.pod;store.set('pod',S.pod);renderTabs();renderList();$('#body').scrollTop=0}
+  else if(t.dataset.play!==undefined){const i=+t.dataset.play,e=curEps[i];if(!e)return;if(P.q[P.i]&&P.q[P.i].a===e.a){AUD.paused?AUD.play().catch(()=>{}):AUD.pause()}else playEp(curEps,i)}
   else if(t.dataset.cell){const [iso,dom]=t.dataset.cell.split('|');if(S.view==='erm'&&!S.country&&S.ecty===iso&&S.edom===dom)toERM('','');else toERM(iso,dom)}
   else if(t.dataset.dom!==undefined){if(S.view!=='erm'||S.country)toERM(S.ecty,t.dataset.dom);else{S.edom=S.edom===t.dataset.dom?'':t.dataset.dom;renderTabs();renderList()}}
   else if(t.dataset.ecty!==undefined){S.ecty=t.dataset.ecty&&S.ecty!==t.dataset.ecty?t.dataset.ecty:'';renderTabs();renderList()}
@@ -1139,7 +1197,103 @@ $('#body').addEventListener('click',e=>{
   else if(t.dataset.src)openSources();
 });
 
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'){const a=t.closest('.ci');if(a)a.remove()}},true);
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'){if(t.id==='plArt'){if(!t.src.startsWith('data:'))t.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';return}const a=t.closest('.ci');if(a)a.remove();else if(t.closest('.podh'))t.remove()}},true);
+
+/* ---------- NPR podcasts ---------- */
+/* id, show, feed. scripts/fetch.py reads this block too. */
+/*PODS*/
+const PODS=[
+['sotw','State of the World','https://feeds.npr.org/510366/podcast.xml'],
+['upfirst','Up First','https://feeds.npr.org/510318/podcast.xml'],
+['newsnow','NPR News Now','https://feeds.npr.org/500005/podcast.xml'],
+['consider','Consider This','https://feeds.npr.org/510355/podcast.xml'],
+['politics','NPR Politics Podcast','https://feeds.npr.org/510310/podcast.xml'],
+['throughline','Throughline','https://feeds.npr.org/510333/podcast.xml'],
+['indicator','The Indicator','https://feeds.npr.org/510325/podcast.xml']
+];
+/*END PODS*/
+const httpsOnly=u=>/^https:\/\//.test(u||'')?u:'';
+async function loadPods(){
+  if(metaAge()<6*HOUR&&S.meta.pods&&S.meta.pods.ok){
+    try{const j=await getJSON('data/podcasts.json?t='+S.meta.gen_ms,20000);S.pods=(j.shows||[]).map(sh=>({id:sh.id,name:sh.name,img:httpsOnly(sh.img),eps:(sh.eps||[]).map(e=>({t:String(e.t||''),d:num(e.d,Date.now()),a:httpsOnly(e.a),dur:num(e.dur),x:String(e.x||''),u:e.u||'',img:httpsOnly(e.img)})).filter(e=>e.a)})).filter(sh=>sh.eps.length);S.api.pods={ok:true,n:S.pods.length,via:'server'};return}catch(e){}
+  }
+  const out=[];
+  for(const [id,name,u] of PODS){
+    try{const j=await getJSON('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u),25000);if(j.status!=='ok')continue;
+      const eps=(j.items||[]).slice(0,15).map(it=>{const en=it.enclosure&&!Array.isArray(it.enclosure)?it.enclosure:{};const pd=String(it.pubDate||'');return{t:txt(it.title),d:Date.parse(pd.replace(' ','T')+'Z')||Date.now(),a:httpsOnly(en.link),dur:num(en.duration),x:txt(it.description).slice(0,280),u:it.link||'',img:''}}).filter(e=>e.a);
+      if(eps.length)out.push({id,name,img:httpsOnly(j.feed&&j.feed.image),eps})}catch(e){}
+  }
+  S.pods=out;S.api.pods={ok:out.length>0,n:out.length,err:out.length?'':'no podcast feed answered',via:'browser'};
+}
+const fmtT=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const fmtDur=s=>s>=3600?`${Math.floor(s/3600)} h ${Math.round(s%3600/60)} min`:`${Math.max(1,Math.round(s/60))} min`;
+const ICON={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z" fill="currentColor"/></svg>'};
+let curEps=[];
+function podsHTML(){
+  if(!S.api.pods)return '<p class="note">Loading NPR podcasts…</p>';
+  if(!S.pods.length)return `<p class="note">The podcast feeds didn't load (${esc(S.api.pods.err||'no answer')}). Try Refresh.</p>`;
+  const sh=S.pods.find(x=>x.id===S.pod)||S.pods[0];curEps=sh.eps.map(e=>Object.assign({show:sh.name,simg:sh.img},e));
+  const pos=store.get('pos',{}),cur=P.q[P.i];
+  return `<div class="podh">${sh.img?`<img src="${href(sh.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div><b>${esc(sh.name)}</b><span>NPR · ${sh.eps.length} recent episodes. Playback carries on while you use the rest of the site.</span></div></div>`+
+    curEps.map((e,i)=>{const on=cur&&cur.a===e.a,playing=on&&!AUD.paused,p=pos[e.a];
+      return `<article class="ep${on?' on':''}"><button class="epb" type="button" data-play="${i}" aria-label="${playing?'Pause':'Play'}: ${esc(e.t)}">${playing?ICON.pause:ICON.play}</button>`+
+        `<div><div class="m"><span class="s">${esc(sh.name)}</span><time title="${esc(when(e.d))}">${esc(ago(e.d))}</time>${e.dur?`<span>${esc(fmtDur(e.dur))}</span>`:''}${p&&!on?`<span class="rs">resume at ${esc(fmtT(p))}</span>`:''}</div>`+
+        `<b class="t">${esc(e.t)}</b>${e.x?`<p>${esc(e.x)}</p>`:''}</div></article>`}).join('');
+}
+
+/* ---------- mini player: one audio element outside the re-rendered panels, so it keeps playing ---------- */
+const AUD=$('#aud');
+const P={q:[],i:-1,rep:store.get('rep','off'),rate:num(store.get('rate',1),1)};
+const RATES=[1,1.25,1.5,1.75,2,0.75];
+const REPN={off:'Repeat: off',all:'Repeat: all episodes',one:'Repeat: this episode'};
+function playEp(q,i){P.q=q.slice();P.i=i;loadEp(true)}
+function loadEp(auto){
+  const e=P.q[P.i];if(!e)return;
+  AUD.src=e.a;AUD.defaultPlaybackRate=P.rate;AUD.playbackRate=P.rate;
+  const saved=store.get('pos',{})[e.a]||0;
+  AUD.addEventListener('loadedmetadata',()=>{AUD.playbackRate=P.rate;if(saved>10&&(!AUD.duration||saved<AUD.duration-20))AUD.currentTime=saved},{once:true});
+  if(auto)AUD.play().catch(()=>{});
+  $('#player').hidden=false;document.body.classList.add('has-player');
+  $('#plArt').src=e.img||e.simg||'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';$('#plShow').textContent=e.show||'NPR';$('#plTitle').textContent=e.t;$('#plTitle').title=e.t;
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:e.t,artist:e.show||'NPR',album:'NPR',artwork:(e.img||e.simg)?[{src:e.img||e.simg,sizes:'1400x1400'}]:[]})}catch(x){}}
+  updPlayer();
+}
+function prevEp(){if(AUD.currentTime>5||P.i<=0){AUD.currentTime=0;return}P.i--;loadEp(true)}
+function nextEp(){if(P.i<P.q.length-1){P.i++;loadEp(true)}else if(P.rep==='all'&&P.q.length){P.i=0;loadEp(true)}}
+function updPlayer(){
+  const playing=!AUD.paused&&!AUD.ended;
+  $('#plPlay').innerHTML=playing?ICON.pause:ICON.play;$('#plPlay').setAttribute('aria-label',playing?'Pause':'Play');
+  $('#plPrev').disabled=!P.q.length;$('#plNext').disabled=!(P.i<P.q.length-1||P.rep==='all');
+  $('#plRep').setAttribute('aria-pressed',String(P.rep!=='off'));$('#plRep').setAttribute('aria-label',REPN[P.rep]);$('#plRep').title=REPN[P.rep];$('#plOne').hidden=P.rep!=='one';
+  $('#plRate').textContent=(P.rate%1?P.rate:P.rate.toFixed(0))+'×';
+  if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=playing?'playing':'paused'}catch(x){}
+  if(S.view==='feed'&&S.tab==='npr'&&S.nprm==='pod'&&!S.country)renderList();
+}
+let seeking=false,lastSave=0;
+AUD.addEventListener('timeupdate',()=>{
+  const d=AUD.duration||0;$('#plCur').textContent=fmtT(AUD.currentTime);$('#plDur').textContent=d?fmtT(d):'0:00';
+  if(!seeking&&d)$('#plSeek').value=Math.round(1000*AUD.currentTime/d);
+  if(Date.now()-lastSave>5000&&P.q[P.i]){lastSave=Date.now();const pos=store.get('pos',{});pos[P.q[P.i].a]=Math.floor(AUD.currentTime);const ks=Object.keys(pos);if(ks.length>60)delete pos[ks[0]];store.set('pos',pos)}
+});
+for(const ev of ['play','pause','loadedmetadata'])AUD.addEventListener(ev,updPlayer);
+AUD.addEventListener('ended',()=>{
+  const e=P.q[P.i];if(e){const pos=store.get('pos',{});delete pos[e.a];store.set('pos',pos)}
+  if(P.rep==='one'){AUD.currentTime=0;AUD.play().catch(()=>{});return}
+  if(P.i<P.q.length-1||P.rep==='all')nextEp();else updPlayer();
+});
+AUD.addEventListener('error',()=>{if(AUD.src&&AUD.src!==location.href){$('#plTitle').textContent='This episode could not be played. Try the next one.';updPlayer()}});
+$('#plPlay').addEventListener('click',()=>{if(!AUD.src)return;AUD.paused?AUD.play().catch(()=>{}):AUD.pause()});
+$('#plPrev').addEventListener('click',prevEp);
+$('#plNext').addEventListener('click',nextEp);
+$('#plRep').addEventListener('click',()=>{P.rep={off:'all',all:'one',one:'off'}[P.rep];store.set('rep',P.rep);updPlayer()});
+$('#plRate').addEventListener('click',()=>{P.rate=RATES[(RATES.indexOf(P.rate)+1)%RATES.length];AUD.playbackRate=P.rate;AUD.defaultPlaybackRate=P.rate;store.set('rate',P.rate);updPlayer()});
+$('#plClose').addEventListener('click',()=>{AUD.pause();$('#player').hidden=true;document.body.classList.remove('has-player');updPlayer()});
+$('#plSeek').addEventListener('input',e=>{seeking=true;const d=AUD.duration||0;if(d)$('#plCur').textContent=fmtT(d*e.target.value/1000)});
+$('#plSeek').addEventListener('change',e=>{const d=AUD.duration||0;if(d)AUD.currentTime=d*e.target.value/1000;seeking=false});
+if('mediaSession' in navigator){const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(x){}};
+  h('play',()=>AUD.play());h('pause',()=>AUD.pause());h('previoustrack',prevEp);h('nexttrack',nextEp);
+  h('seekbackward',d=>{AUD.currentTime=Math.max(0,AUD.currentTime-(d.seekOffset||15))});h('seekforward',d=>{AUD.currentTime=Math.min(AUD.duration||0,AUD.currentTime+(d.seekOffset||30))})}
+updPlayer();
 
 /* ---------- refresh cycle ---------- */
 let busy=false;
@@ -1154,7 +1308,8 @@ async function refresh(){
     loadHazards().then(after),
     loadQuakes().then(()=>renderLayers()),
     loadOutages().then(after),
-    (S.elec.length?Promise.resolve():loadElections()).then(()=>{renderCounts();if(S.view==='erm'||S.country)renderList()})
+    (S.elec.length?Promise.resolve():loadElections()).then(()=>{renderCounts();if(S.view==='erm'||S.country)renderList()}),
+    loadPods().then(()=>{if(S.view==='feed'&&S.tab==='npr'){renderTabs();renderList()}})
   ]);
   busy=false;$('#refresh').disabled=false;updLine();
   for(const t of S.topics)webQueue(t);

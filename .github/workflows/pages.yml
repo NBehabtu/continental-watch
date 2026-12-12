@@ -33,7 +33,7 @@ jobs:
       - name: Fetch news, GDELT events and military aircraft
         run: |
           mkdir -p _site/data
-          cp index.html _site/
+          cp -r index.html assets _site/
           python3 scripts/fetch.py _site/data
 
       - uses: actions/upload-pages-artifact@v3
