@@ -189,6 +189,13 @@ button.tag:hover{border-color:rgba(69,216,255,.6);color:var(--cy)}
 .card .ci{display:block;margin:2px 0 9px;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;background:#071021}
 .card .ci img{display:block;width:100%;height:100%;object-fit:cover}
 .card p{-webkit-line-clamp:4}
+.card.top{border-bottom-color:var(--line2)}
+.cov{margin:6px 0!important;font:400 10.5px/1.5 var(--mono)!important;letter-spacing:.08em;color:var(--cy)!important;-webkit-line-clamp:2!important}
+.more{margin:4px 0 8px}
+.more summary{cursor:pointer;font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);min-height:28px;display:flex;align-items:center}
+.more a{display:block;padding:6px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.4;color:var(--ink);text-decoration:none}
+.more a:hover{color:var(--cy)}
+.more a span{display:block;font:400 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .read{display:inline-block;margin-top:8px;font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cy);text-decoration:none}
 .read:hover{text-decoration:underline}
 .tag.d-gov{border-color:rgba(255,176,32,.55);color:var(--amb)}.tag.d-vio{border-color:rgba(255,59,92,.55);color:var(--red)}.tag.d-pea{border-color:rgba(44,245,160,.5);color:var(--grn)}.tag.d-spi{border-color:rgba(69,216,255,.55);color:var(--cy)}
@@ -453,7 +460,7 @@ const RECS=[
 ['CEN-SAD','Community of Sahel-Saharan States','Tripoli (seat)',32.87,13.17],
 ['AMU','Arab Maghreb Union','Rabat',34.0,-6.85]
 ];
-/* id, name, feed URL, group (af = African press, in = international, an = peace and security analysis), language,
+/* id, name, feed URL, group (af = African press, in = international coverage of Africa, w = world news, an = peace and security analysis), language,
    filter (0 keep all, 1 only items naming an African country, 2 those or security stories), home country for untagged items.
    scripts/fetch.py reads this block too, so keep one feed per line. */
 /*FEEDS*/
@@ -473,12 +480,20 @@ const FEEDS=[
 ['standard','The Standard (Kenya)','https://www.standardmedia.co.ke/rss/headlines.php','af','en',2,'KEN'],
 ['bbc','BBC Africa','https://feeds.bbci.co.uk/news/world/africa/rss.xml','in','en',0],
 ['eco_mea','The Economist: Middle East and Africa','https://www.economist.com/middle-east-and-africa/rss.xml','in','en',1],
-['eco_intl','The Economist: International','https://www.economist.com/international/rss.xml','in','en',1],
-['eco_leaders','The Economist: Leaders','https://www.economist.com/leaders/rss.xml','in','en',1],
-['nyt_world','New York Times World','https://rss.nytimes.com/services/xml/rss/nyt/World.xml','in','en',1],
+['eco_intl','The Economist: International','https://www.economist.com/international/rss.xml','w','en',1],
+['eco_leaders','The Economist: Leaders','https://www.economist.com/leaders/rss.xml','w','en',1],
+['nyt_world','New York Times World','https://rss.nytimes.com/services/xml/rss/nyt/World.xml','w','en',1],
 ['guardian','The Guardian Africa','https://www.theguardian.com/world/africa/rss','in','en',0],
 ['nyt','New York Times Africa','https://rss.nytimes.com/services/xml/rss/nyt/Africa.xml','in','en',0],
-['aljazeera','Al Jazeera','https://www.aljazeera.com/xml/rss/all.xml','in','en',1],
+['bbc_world','BBC World','https://feeds.bbci.co.uk/news/world/rss.xml','w','en',1],
+['guardian_world','The Guardian World','https://www.theguardian.com/world/rss','w','en',1],
+['f24_world','France 24','https://www.france24.com/en/rss','w','en',1],
+['sky_world','Sky News World','https://feeds.skynews.com/feeds/rss/world.xml','w','en',1],
+['dw_top','DW','https://rss.dw.com/rdf/rss-en-top','w','en',1],
+['npr_world','NPR World','https://feeds.npr.org/1004/rss.xml','w','en',1],
+['wapo_world','Washington Post World','https://feeds.washingtonpost.com/rss/world','w','en',1],
+['un_all','UN News','https://news.un.org/feed/subscribe/en/news/all/rss.xml','w','en',1],
+['aljazeera','Al Jazeera','https://www.aljazeera.com/xml/rss/all.xml','w','en',1],
 ['france24','France 24 Africa','https://www.france24.com/en/africa/rss','in','en',0],
 ['rfi','RFI Africa','https://www.rfi.fr/en/africa/rss','in','en',0],
 ['dw','DW Africa','https://rss.dw.com/rdf/rss-en-africa','in','en',0],
@@ -544,7 +559,7 @@ function mkItem(u,t,x,d,f,img,by){
 /* ---------- state ---------- */
 const S={items:[],feedStat:{},api:{},meta:null,gdacs:[],quakes:[],out:{},events:[],air:[],airNow:0,att:{},attSec:{},evC:{},
   topics:store.get('topics',null)||STARTER.slice(),web:store.get('web',{}),webState:{},exp:new Set(),
-  tab:store.get('tab','af'),view:store.get('view','feed'),etab:store.get('etab','trig'),edom:'',ecty:'',actg:'All',afOnly:false,elec:[],
+  tab:store.get('tab','af'),intl:store.get('intl','world'),view:store.get('view','feed'),etab:store.get('etab','trig'),edom:'',ecty:'',actg:'All',afOnly:false,elec:[],
   region:'All',q:'',sec:false,country:null,
   layers:Object.assign({att:true,ev:true,air:true,susp:true,ops:true,unof:false,recs:matchMedia('(min-width:901px)').matches,hz:true,eq:true,net:true},store.get('layers',{})),
   base:store.get('base','dark'),key:store.get('key',''),loadedAt:0,cached:false};
@@ -838,8 +853,11 @@ function itemHTML(it,o){
   `<a class="t" href="${href(it.u)}" target="_blank" rel="noopener">${esc(it.t)}</a>${it.x?`<p>${esc(it.x)}</p>`:''}`+
   `<div class="tags">${o.trig?trigTags(it.e):(it.sec?'<span class="tag sec">Security</span>':'')}${o.act?(it.a||[]).map(a=>`<span class="tag act">${esc(a)}</span>`).join(''):''}${w.map(t=>`<span class="tag w">${esc(t)}</span>`).join('')}${ctyTags(it.c)}</div></article>`;
 }
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+const bigImg=u=>String(u||'').replace(/(ichef\.bbci\.co\.uk\/[a-z]+\/(?:standard|branded_news)\/)\d+\//,'$1800/');
 function cardHTML(it,host){
-  return `<article class="it card">${it.i?`<a class="ci" href="${href(it.u)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${href(it.i)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>`:''}`+
+  host=host||hostOf(it.u);
+  return `<article class="it card">${it.i?`<a class="ci" href="${href(it.u)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${href(bigImg(it.i))}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>`:''}`+
   `<div class="m"><span class="s">${esc(it.s)}</span><time title="${esc(when(it.d))}">${esc(ago(it.d))}</time>${it.by?`<span>${esc(it.by)}</span>`:''}</div>`+
   `<a class="t" href="${href(it.u)}" target="_blank" rel="noopener">${esc(it.t)}</a>${it.x?`<p>${esc(it.x)}</p>`:''}`+
   `<div class="tags">${it.sec?'<span class="tag sec">Security</span>':''}${ctyTags(it.c)}</div><a class="read" href="${href(it.u)}" target="_blank" rel="noopener">Read on ${esc(host)} →</a></article>`;
@@ -849,6 +867,37 @@ function webHTML(a){
   (a.c&&a.c.length?`<div class="tags">${ctyTags(a.c)}</div>`:'')+'</article>';
 }
 const general=()=>S.items.filter(it=>it.k);
+const worldItems=()=>S.items.filter(it=>it.g==='w');
+const OUTL={bbc:'BBC',guardian:'The Guardian',nyt:'NYT',aljazeera:'Al Jazeera',f24:'France 24',sky:'Sky News',dw:'DW',npr:'NPR',wapo:'Washington Post',un:'UN News',eco:'The Economist'};
+const outletOf=f=>f.replace(/_.*/,'');
+const STOP=new Set('this that with from after over amid says said into about against their they them what when where which while will would could should been have than more most also just back first last year years week weeks days live latest news report reports video watch world update updates people country countries government minister president leader leaders official officials state states could amid make makes made take takes says call calls plan plans'.split(' '));
+const tokens=t=>[...new Set(norm(t).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>=4&&!STOP.has(w)))];
+/* group world headlines that share key words; stories several outlets carry rise to the top */
+function topStories(){
+  const cut=Date.now()-18*HOUR,list=worldItems().filter(it=>it.d>=cut).sort((a,b)=>b.d-a.d),cl=[];
+  for(const it of list){const tk=tokens(it.t);if(tk.length<2)continue;let best=null,bs=0;
+    for(const c of cl){let n=0;for(const w of tk)if(c.tk.has(w))n++;if(n>=2&&n/Math.min(tk.length,c.n)>=.4&&n>bs){best=c;bs=n}}
+    if(best){best.items.push(it);tk.forEach(w=>best.tk.add(w))}else cl.push({items:[it],tk:new Set(tk),n:tk.length})}
+  for(const c of cl)c.out=[...new Set(c.items.map(i=>outletOf(i.f)))];
+  return cl.filter(c=>c.out.length>=3).sort((a,b)=>b.out.length-a.out.length||b.items[0].d-a.items[0].d).slice(0,6);
+}
+function worldHTML(){
+  const q=norm(S.q).trim(),tops=q?[]:topStories();
+  let h='';
+  if(tops.length){
+    h+=`<h3 class="sh">Top stories<span>carried by three or more outlets, last 18 h</span></h3>`;
+    for(const c of tops){const lead=c.items.find(i=>i.i)||c.items[0];
+      h+=`<article class="it card top">${lead.i?`<a class="ci" href="${href(lead.u)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${href(bigImg(lead.i))}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>`:''}`+
+        `<div class="m"><span class="s">${c.out.length} outlets</span><time title="${esc(when(c.items[0].d))}">${esc(ago(c.items[0].d))}</time></div>`+
+        `<a class="t" href="${href(lead.u)}" target="_blank" rel="noopener">${esc(lead.t)}</a>${lead.x?`<p>${esc(lead.x)}</p>`:''}`+
+        `<p class="cov">${c.out.map(o=>esc(OUTL[o]||o)).join(' · ')}</p>`+
+        `<details class="more"><summary>All ${c.items.length} reports</summary>${c.items.map(i=>`<a href="${href(i.u)}" target="_blank" rel="noopener"><span>${esc(OUTL[outletOf(i.f)]||i.s)}</span>${esc(i.t)}</a>`).join('')}</details>`+
+        `<div class="tags">${ctyTags([...new Set(c.items.flatMap(i=>i.c))])}</div></article>`}
+  }
+  const list=worldItems().filter(qMatch).sort((a,b)=>b.d-a.d);
+  h+=`<h3 class="sh">Latest<span>${list.length} headlines from ${new Set(list.map(i=>outletOf(i.f))).size} outlets</span></h3>`;
+  return h+(list.length?list.slice(0,80).map(it=>cardHTML(it)).join(''):`<p class="note">${S.items.length?'Nothing matches this search.':'Headlines are loading.'}</p>`);
+}
 const outletItems=k=>S.items.filter(it=>OUTLET[k](it.f));
 const trigItems=(h=72)=>{const cut=Date.now()-h*HOUR;return S.items.filter(it=>it.d>=cut&&it.e&&it.e.length&&it.c.length)};
 const respItems=()=>{const cut=Date.now()-7*24*HOUR;return S.items.filter(it=>it.d>=cut&&it.r)};
@@ -857,15 +906,17 @@ function upcomingElec(days){const now=Date.now(),to=now+days*864e5;return S.elec
 function renderCounts(){
   const day=Date.now()-24*HOUR,set=(k,v)=>{const el=$('#n-'+k);if(el)el.textContent=v||''};
   set('af',S.items.filter(i=>i.k&&i.g==='af'&&i.d>=day).length);
-  set('in',S.items.filter(i=>i.k&&i.g==='in'&&i.d>=day).length);
+  set('in',S.intl==='world'?worldItems().filter(i=>i.d>=day).length:S.items.filter(i=>i.k&&i.g==='in'&&i.d>=day).length);
   set('watch',S.items.filter(it=>it.d>=day&&topicsFor(it).length).length);
   for(const k of ['eco','nyt','aj'])set(k,outletItems(k).filter(i=>i.d>=day).length);
   set('trig',trigItems().length);set('resp',respItems().length);set('elec',upcomingElec(90).length);set('anal',analItems().length);
 }
 function renderCtrls(){
   const chip=(attr,val,label,on,cls)=>`<button class="chip${cls?' '+cls:''}" type="button" ${attr}="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`;
-  let h=REGIONS.map(r=>chip('data-r',r,r,S.region===r)).join('');
-  if(S.view==='feed'&&(S.tab==='af'||S.tab==='in'))h+=chip('data-sec','1','Security',S.sec,'sec');
+  const worldMode=S.view==='feed'&&S.tab==='in'&&S.intl==='world';
+  let h=S.view==='feed'&&S.tab==='in'?'<div class="row" style="width:100%;margin:0 0 2px">'+chip('data-intl','world','World',S.intl==='world')+chip('data-intl','africa','Africa coverage',S.intl==='africa')+'</div>':'';
+  if(!worldMode)h+=REGIONS.map(r=>chip('data-r',r,r,S.region===r)).join('');
+  if(S.view==='feed'&&(S.tab==='af'||(S.tab==='in'&&!worldMode)))h+=chip('data-sec','1','Security',S.sec,'sec');
   if(S.view==='feed'&&OUTLET[S.tab])h+=chip('data-afo','1','Africa only',S.afOnly);
   if(S.view==='erm'&&S.etab==='trig')h+='<div class="row" style="width:100%;margin-top:2px">'+chip('data-dom','','All domains',!S.edom)+Object.entries(TRIG).map(([k,d])=>chip('data-dom',k,d.s,S.edom===k)).join('')+'</div>';
   if(S.view==='erm'&&S.etab==='resp')h+='<div class="row" style="width:100%;margin-top:2px">'+['All','AU','RECs','UN','EU','Mediation'].map(k=>chip('data-actg',k,k==='Mediation'?'Envoys and mediation':k,S.actg===k)).join('')+'</div>';
@@ -889,6 +940,7 @@ function renderList(){
   if(S.country){el.innerHTML=countryHTML(S.country);fillWiki(S.country);$('#foot').textContent='';return}
   if(S.view==='erm'){el.innerHTML={trig:trigHTML,resp:respHTML,elec:elecHTML,anal:analHTML,ref:refHTML}[S.etab]();footer();return}
   if(S.tab==='watch'){el.innerHTML=watchHTML();footer();return}
+  if(S.tab==='in'&&S.intl==='world'){el.innerHTML=worldHTML();footer();return}
   if(OUTLET[S.tab]){
     const list=outletItems(S.tab).filter(it=>(!S.afOnly||it.c.length)&&inRegion(it)&&qMatch(it));
     el.innerHTML=(S.tab==='eco'?'<p class="note">Previews come from The Economist\'s public feeds; the full articles may need a subscription.</p>':'')+
@@ -1072,6 +1124,7 @@ $('#body').addEventListener('click',e=>{
   if(t.dataset.r!==undefined){S.region=t.dataset.r;renderTabs();renderList()}
   else if(t.dataset.sec){S.sec=!S.sec;renderTabs();renderList()}
   else if(t.dataset.afo){S.afOnly=!S.afOnly;renderTabs();renderList()}
+  else if(t.dataset.intl){S.intl=t.dataset.intl;store.set('intl',S.intl);renderTabs();renderList()}
   else if(t.dataset.cell){const [iso,dom]=t.dataset.cell.split('|');if(S.view==='erm'&&!S.country&&S.ecty===iso&&S.edom===dom)toERM('','');else toERM(iso,dom)}
   else if(t.dataset.dom!==undefined){if(S.view!=='erm'||S.country)toERM(S.ecty,t.dataset.dom);else{S.edom=S.edom===t.dataset.dom?'':t.dataset.dom;renderTabs();renderList()}}
   else if(t.dataset.ecty!==undefined){S.ecty=t.dataset.ecty&&S.ecty!==t.dataset.ecty?t.dataset.ecty:'';renderTabs();renderList()}

@@ -23,6 +23,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Keeps the article preview-image cache between runs.
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: og-${{ github.run_id }}
+          restore-keys: og-
+
       - name: Fetch news, GDELT events and military aircraft
         run: |
           mkdir -p _site/data

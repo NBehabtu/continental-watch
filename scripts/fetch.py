@@ -18,6 +18,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -48,7 +49,7 @@ def ms(dt):
 def feeds_from_index():
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     block = src.split("/*FEEDS*/", 1)[1].split("/*END FEEDS*/", 1)[0]
-    rows = re.findall(r"\['([^']+)','([^']+)','([^']+)','(af|in|an)','(en|fr)',([0-2])(?:,'[A-Z]{3}')?\]", block)
+    rows = re.findall(r"\['([^']+)','([^']+)','([^']+)','(af|in|an|w)','(en|fr)',([0-2])(?:,'[A-Z]{3}')?\]", block)
     return [{"id": r[0], "name": r[1], "url": r[2]} for r in rows]
 
 
@@ -185,6 +186,63 @@ def fetch_feed(f):
         return f["id"], {"ok": False, "err": str(e)[:120]}, []
 
 
+# Feeds that publish no images: read each article's own preview image (og:image), the one
+# shown when the link is shared, and cache it between runs (.cache is kept by actions/cache).
+OG_FEEDS = {"aljazeera", "eco_mea", "eco_intl", "eco_leaders", "dw_top", "npr_world", "wapo_world"}
+OG_TAG = re.compile(r"""<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)(?::src)?["'][^>]*>""", re.I)
+OG_CONTENT = re.compile(r"""content=["']([^"']+)["']""", re.I)
+CACHE = os.path.join(ROOT, ".cache", "og.json")
+
+
+def og_image(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html"})
+    try:
+        with urllib.request.urlopen(req, timeout=12) as r:
+            head = r.read(400_000).decode("utf-8", "replace")
+    except urllib.error.HTTPError:
+        return url, ""          # refused or gone: don't ask again
+    except Exception:  # noqa: BLE001
+        return url, None        # network trouble: try again next run
+    for m in OG_TAG.finditer(head):
+        c = OG_CONTENT.search(m.group(0))
+        if c:
+            img = html.unescape(c.group(1)).strip()
+            if img.startswith("//"):
+                img = "https:" + img
+            if img.startswith("https://"):
+                return url, img
+    return url, ""
+
+
+def add_preview_images(items):
+    try:
+        cache = json.load(open(CACHE, encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        cache = {}
+    todo = [it["u"] for it in items if it["f"] in OG_FEEDS and not it.get("i") and it["u"] not in cache][:180]
+    with ThreadPoolExecutor(6) as ex:
+        for u, img in ex.map(og_image, todo):
+            if img is not None:
+                cache[u] = img
+    found = 0
+    for it in items:
+        if not it.get("i") and cache.get(it["u"]):
+            it["i"] = cache[it["u"]]
+            found += 1
+    current = {it["u"] for it in items}
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    with open(CACHE, "w", encoding="utf-8") as fh:
+        json.dump({u: v for u, v in cache.items() if u in current}, fh)
+    per = {}
+    for it in items:
+        if it["f"] in OG_FEEDS:
+            p = per.setdefault(it["f"], [0, 0])
+            p[0] += 1
+            p[1] += 1 if it.get("i") else 0
+    print("preview images:", ", ".join(f"{k} {v[1]}/{v[0]}" for k, v in sorted(per.items())), f"· fetched {len(todo)} new pages")
+    return found
+
+
 def build_news():
     feeds = feeds_from_index()
     stats, items = {}, []
@@ -193,6 +251,10 @@ def build_news():
             stats[fid] = st
             items.extend(out)
     items.sort(key=lambda i: -i["d"])
+    try:
+        add_preview_images(items)
+    except Exception as e:  # noqa: BLE001
+        print("preview images failed:", e)
     return items, stats
 
 
