@@ -159,7 +159,7 @@ button.st:hover b{text-decoration:underline;text-underline-offset:4px}
 .plb{grid-area:bar;display:flex;align-items:center;gap:9px;font:400 10.5px var(--mono);color:var(--dim)}
 .plb input{flex:1;height:16px;margin:0;accent-color:var(--cy)}
 @media(max-width:900px){.bot{position:static;z-index:auto}.player{position:fixed;left:10px;right:10px;bottom:10px;width:auto;z-index:1000;background:linear-gradient(180deg,rgba(14,30,52,.96),rgba(5,11,22,.98))}body.has-player{padding-bottom:150px}}
-@media(max-width:600px){.player{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"art meta" "ctl ctl" "bar bar"}.plc{justify-content:space-between}}
+.player.narrow{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"art meta" "ctl ctl" "bar bar"}.player.narrow .plc{justify-content:space-between}
 .dock{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px}
 .seg{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:10px;background:rgba(3,6,12,.5)}
 .seg button{min-height:34px;padding:0 11px;border:0;border-radius:8px;background:none;font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -1197,6 +1197,7 @@ $('#body').addEventListener('click',e=>{
   else if(t.dataset.src)openSources();
 });
 
+try{new ResizeObserver(([en])=>{if(en.contentRect.width)$('#player').classList.toggle('narrow',en.contentRect.width<500)}).observe(document.getElementById('player'))}catch(_){}
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'){if(t.id==='plArt'){if(!t.src.startsWith('data:'))t.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';return}const a=t.closest('.ci');if(a)a.remove();else if(t.closest('.podh'))t.remove()}},true);
 
 /* ---------- NPR podcasts ---------- */
