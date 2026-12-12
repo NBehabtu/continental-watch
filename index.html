@@ -489,9 +489,7 @@ const FEEDS=[
 ['reliefweb','ReliefWeb','https://reliefweb.int/updates/rss.xml','in','en',1],
 ['peaceau','AU Peace and Security (PAPS)','https://www.peaceau.org/en/rss','an','en',0],
 ['dppa','UN DPPA Politically Speaking','https://dppa.medium.com/feed','an','en',0],
-['cmi','CMI Martti Ahtisaari Peace Foundation','https://cmi.fi/feed/','an','en',0],
-['ecdpm','ECDPM','https://ecdpm.org/feed','an','en',0],
-['accord','ACCORD','https://www.accord.org.za/feed/','an','en',0]
+['cmi','CMI Martti Ahtisaari Peace Foundation','https://cmi.fi/feed/','an','en',0]
 ];
 /*END FEEDS*/
 const FEED=Object.fromEntries(FEEDS.map(f=>[f[0],f]));
@@ -512,7 +510,7 @@ const TRIG={
 const ACT=[['AU',W("african union|union africaine|au commission|peace and security council|conseil de paix et de securite|panel of the wise|au high representative"),/\bAU\b|\bPSC\b|\bUA\b/],['ECOWAS',W('ecowas|cedeao')],['IGAD',W('igad')],['SADC',W('sadc')],['EAC',W('east african community'),/\bEAC\b/],['ECCAS',W('eccas|ceeac')],['COMESA',W('comesa')],['UN',W('united nations|security council|nations unies|monusco|unmiss|minusca|unsmil|unowas|unoca|minurso|unisfa'),/\bUN\b|\bONU\b/],['EU',W('european union|union europeenne'),/\bEU\b|\bUE\b/],['Envoy',W('special envoy|envoys?|special representative|envoye special')],['Mediation',W('mediation|mediators?|mediated|preventive diplomacy|shuttle diplomacy|good offices|mediateurs?')],['Observers',W('observers?|observation mission|fact-finding|observateurs?')]];
 const RESPONDERS=new Set(['AU','ECOWAS','IGAD','SADC','EAC','ECCAS','COMESA']);
 const ACTG={AU:a=>a.includes('AU'),RECs:a=>a.some(x=>['ECOWAS','IGAD','SADC','EAC','ECCAS','COMESA'].includes(x)),UN:a=>a.includes('UN'),EU:a=>a.includes('EU'),Mediation:a=>a.includes('Mediation')||a.includes('Envoy')};
-const ANALYSIS=new Set(['amani','crisisgroup','scr','peaceau','dppa','cmi','ecdpm','accord']);
+const ANALYSIS=new Set(['amani','crisisgroup','scr','peaceau','dppa','cmi']);
 const OUTLET={eco:f=>f.startsWith('eco_'),nyt:f=>f==='nyt'||f==='nyt_world',aj:f=>f==='aljazeera'};
 const OUTHOST={eco:'economist.com',nyt:'nytimes.com',aj:'aljazeera.com'};
 

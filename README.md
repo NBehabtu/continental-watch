@@ -1,6 +1,6 @@
 # Continental Watch
 
-A live, open-source map of Africa built for Alex: an ERM view (trigger signals, AU/REC response, elections, analysis), news from 34 feeds including The Economist, NYT and Al Jazeera tabs, GDELT conflict and unrest events, military aircraft, disaster alerts, earthquakes, internet disruptions, AU suspensions, peace operations and a personal watchlist.
+A live, open-source map of Africa built for Alex: an ERM view (trigger signals, AU/REC response, elections, analysis), news from 32 feeds including The Economist, NYT and Al Jazeera tabs, GDELT conflict and unrest events, military aircraft, disaster alerts, earthquakes, internet disruptions, AU suspensions, peace operations and a personal watchlist.
 
 **Live site:** https://nbehabtu.github.io/continental-watch/
 
