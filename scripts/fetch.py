@@ -48,7 +48,7 @@ def ms(dt):
 def feeds_from_index():
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     block = src.split("/*FEEDS*/", 1)[1].split("/*END FEEDS*/", 1)[0]
-    rows = re.findall(r"\['([^']+)','([^']+)','([^']+)','(af|in)','(en|fr)',([0-2])(?:,'[A-Z]{3}')?\]", block)
+    rows = re.findall(r"\['([^']+)','([^']+)','([^']+)','(af|in|an)','(en|fr)',([0-2])(?:,'[A-Z]{3}')?\]", block)
     return [{"id": r[0], "name": r[1], "url": r[2]} for r in rows]
 
 
@@ -99,6 +99,41 @@ def first(el, names, attr_link=False):
     return ""
 
 
+MRSS = "{http://search.yahoo.com/mrss/}"
+IMG_IN_HTML = re.compile(r"""<img[^>]+src=["']([^"']+)["']""", re.I)
+
+
+def image_of(it, desc):
+    best, best_w = "", -1
+    for c in it.iter():
+        tag = c.tag if isinstance(c.tag, str) else ""
+        url = c.get("url") or ""
+        if tag in (MRSS + "content", MRSS + "thumbnail") and url:
+            if c.get("medium") not in (None, "image") and not re.search(r"\.(jpe?g|png|webp)", url, re.I):
+                continue
+            w = int(c.get("width") or 0)
+            if w > best_w:
+                best, best_w = url, w
+        elif local(tag) == "enclosure" and url and (c.get("type") or "").startswith("image"):
+            if best_w < 0:
+                best, best_w = url, 0
+    if not best:
+        m = IMG_IN_HTML.search(desc or "")
+        best = m.group(1) if m else ""
+    return best if best.startswith("https://") else ""
+
+
+def author_of(it):
+    for c in it:
+        n = local(c.tag)
+        if n == "creator" and c.text:
+            return c.text.strip()
+        if n == "author":
+            name = first(c, ("name",))
+            return (name or (c.text or "")).strip()
+    return ""
+
+
 def parse_feed(raw):
     items = []
     try:
@@ -106,11 +141,14 @@ def parse_feed(raw):
         for it in root.iter():
             if local(it.tag) not in ("item", "entry"):
                 continue
+            x = first(it, ("description", "summary", "encoded", "content"))
             items.append({
                 "t": first(it, ("title",)),
                 "u": first(it, ("link",)) or first(it, ("guid", "id")),
                 "d": first(it, ("pubDate", "date", "published", "updated", "issued")),
-                "x": first(it, ("description", "summary", "encoded", "content")),
+                "x": x,
+                "i": image_of(it, x),
+                "a": author_of(it),
             })
     except ET.ParseError:
         # Lenient fallback for feeds with broken XML.
@@ -134,7 +172,12 @@ def fetch_feed(f):
             if not t or not u.startswith("http"):
                 continue
             d = parse_date(it["d"])
-            out.append({"u": u, "t": t, "x": clean(it["x"], 260), "d": ms(d) if d else NOW_MS, "f": f["id"]})
+            row = {"u": u, "t": t, "x": clean(it["x"], 260), "d": ms(d) if d else NOW_MS, "f": f["id"]}
+            if it.get("i"):
+                row["i"] = it["i"]
+            if it.get("a") and not it["a"].startswith("http"):
+                row["a"] = clean(it["a"])[:80]
+            out.append(row)
         if not out:
             raise ValueError("no items")
         return f["id"], {"ok": True, "n": len(out)}, out

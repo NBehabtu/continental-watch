@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Continental Watch</title>
-<meta name="description" content="Live open-source map of Africa: news, conflict events, disaster alerts, internet disruptions and military aircraft.">
+<meta name="description" content="Live open-source map of Africa: news, ERM trigger signals, elections, conflict events, disaster alerts, internet disruptions and military aircraft.">
 <meta name="theme-color" content="#03060c">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
@@ -159,8 +159,11 @@ button.st:hover b{text-decoration:underline;text-underline-offset:4px}
 <style>
 .news{grid-area:news;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .news .ph{padding:14px 16px 4px}
-.tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
-.tab{flex:none;min-height:42px;padding:0 7px;border:0;border-bottom:2px solid transparent;background:none;font:600 11.5px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:0 2px;padding:0 10px;border-bottom:1px solid var(--line);flex:none}
+.vsw{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:10px;background:rgba(3,6,12,.5)}
+.vsw button{min-height:32px;padding:0 12px;border:0;border-radius:8px;background:none;font:600 12px var(--disp);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.vsw button[aria-pressed=true]{background:rgba(69,216,255,.14);color:var(--head);box-shadow:inset 0 0 0 1px rgba(69,216,255,.45);text-shadow:0 0 14px rgba(69,216,255,.4)}
+.tab{flex:none;min-height:38px;padding:0 7px;border:0;border-bottom:2px solid transparent;background:none;font:600 11.5px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .tab[aria-selected=true]{color:var(--head);border-bottom-color:var(--cy);text-shadow:0 0 14px rgba(69,216,255,.4)}
 .tab .n{font:400 10.5px var(--mono);letter-spacing:0;color:var(--cy);margin-left:5px}
 .nb{flex:1;overflow:auto;padding:12px 16px 20px}
@@ -183,6 +186,46 @@ button.tag:hover{border-color:rgba(69,216,255,.6);color:var(--cy)}
 .tag.sec{border-color:rgba(255,59,92,.55);color:var(--red);background:rgba(255,59,92,.08)}
 .tag.w{border-color:rgba(69,216,255,.6);color:var(--cy);background:rgba(69,216,255,.08)}
 .foot{font:400 11px/1.5 var(--mono);color:var(--dim);margin-top:16px}
+.card .ci{display:block;margin:2px 0 9px;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;background:#071021}
+.card .ci img{display:block;width:100%;height:100%;object-fit:cover}
+.card p{-webkit-line-clamp:4}
+.read{display:inline-block;margin-top:8px;font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cy);text-decoration:none}
+.read:hover{text-decoration:underline}
+.tag.d-gov{border-color:rgba(255,176,32,.55);color:var(--amb)}.tag.d-vio{border-color:rgba(255,59,92,.55);color:var(--red)}.tag.d-pea{border-color:rgba(44,245,160,.5);color:var(--grn)}.tag.d-spi{border-color:rgba(69,216,255,.55);color:var(--cy)}
+.tag.act{border-color:rgba(207,233,255,.3);color:var(--ice);background:rgba(207,233,255,.05)}
+.sh{margin:16px 0 2px;font:600 12px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--cy)}
+.sh span{margin-left:6px;font:400 10.5px var(--mono);letter-spacing:.06em;text-transform:none;color:var(--dim)}
+.tb{overflow-x:auto;margin:6px 0 4px}
+table.trg{width:100%;border-collapse:separate;border-spacing:3px;font:400 12px var(--mono)}
+.trg thead th{padding:2px;font:400 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:center}
+.trg tbody th{text-align:left;font-weight:400}
+.trg tbody th button{border:0;background:none;padding:4px 0;font:600 13px/1.2 var(--body);color:var(--head);text-align:left}
+.trg tbody th button:hover{color:var(--cy)}
+.trg td button{width:100%;min-height:30px;border:1px solid var(--line);border-radius:7px;font:700 12px var(--mono);color:var(--head)}
+.trg td button.z{color:var(--dim);background:rgba(5,11,22,.5)}
+.trg td button[aria-pressed=true],.trg tbody th button[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--cy)}
+.el-m{margin:18px 0 2px;font:600 12px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--cy)}
+.el{display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.el .dt{font:700 13px/1.3 var(--mono);color:var(--head)}
+.el .dt small{display:block;font:400 9.5px var(--mono);letter-spacing:.06em;color:var(--dim)}
+.el .nmb{border:0;background:none;padding:0;font:600 14px/1.3 var(--body);color:var(--head);text-align:left}
+.el .nmb:hover{color:var(--cy)}
+.el .ty{display:block;font-size:13px;line-height:1.4;color:var(--muted)}
+.el .tags{margin-top:5px}
+.el.past{opacity:.7}
+.refs a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.refs a b{display:block;font:600 14px/1.3 var(--body);color:var(--head)}
+.refs a:hover b{color:var(--cy)}
+.refs a span{display:block;font-size:12.5px;color:var(--muted)}
+.refs a small{font:400 10.5px var(--mono);color:var(--dim)}
+.lt{margin-top:12px}
+.lt+.lt{margin-top:6px}
+.lt b{display:block;font:700 24px/1.15 var(--mono);color:var(--ice);letter-spacing:.02em}
+.rb{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tpf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+.tpf button{min-height:44px;padding:4px;border:1px solid var(--line);border-radius:8px;background:rgba(5,11,22,.5);text-align:left}
+.tpf button b{display:block;font:700 18px/1.1 var(--disp);color:var(--head)}
+.tpf button span{display:block;font:400 9px var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .add{display:flex;gap:8px}
 .tchip{display:inline-flex;align-items:center;gap:2px;min-height:32px;padding:0 3px 0 11px;border-radius:9px;border:1px solid rgba(69,216,255,.5);background:rgba(69,216,255,.08);font:600 13px var(--body);color:var(--ice)}
 .tchip button{border:0;background:none;color:var(--muted);font-size:17px;line-height:1;width:28px;height:28px;border-radius:7px}
@@ -211,12 +254,8 @@ button.tag:hover{border-color:rgba(69,216,255,.6);color:var(--cy)}
 @media(max-width:420px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="news pan" aria-label="News">
-  <div class="ph"><h2 class="ttl">Live feed</h2><span class="lbl" id="mode"></span></div>
-  <nav class="tabs" role="tablist" aria-label="News">
-    <button class="tab" role="tab" type="button" id="t-af" data-tab="af">African press<span class="n" id="n-af"></span></button>
-    <button class="tab" role="tab" type="button" id="t-in" data-tab="in">International<span class="n" id="n-in"></span></button>
-    <button class="tab" role="tab" type="button" id="t-watch" data-tab="watch">Watchlist<span class="n" id="n-watch"></span></button>
-  </nav>
+  <div class="ph"><div class="vsw" id="view" role="group" aria-label="Panel"><button type="button" data-v="feed" aria-pressed="true">Live feed</button><button type="button" data-v="erm" aria-pressed="false" title="Early Response Mechanism">ERM</button></div><span class="lbl" id="mode"></span></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
   <div class="nb scr" id="body">
     <div id="ctrls">
       <input class="inp" id="q" type="search" placeholder="Filter headlines" autocomplete="off" aria-label="Filter headlines">
@@ -414,7 +453,7 @@ const RECS=[
 ['CEN-SAD','Community of Sahel-Saharan States','Tripoli (seat)',32.87,13.17],
 ['AMU','Arab Maghreb Union','Rabat',34.0,-6.85]
 ];
-/* id, name, feed URL, group (af = African press, in = international), language,
+/* id, name, feed URL, group (af = African press, in = international, an = peace and security analysis), language,
    filter (0 keep all, 1 only items naming an African country, 2 those or security stories), home country for untagged items.
    scripts/fetch.py reads this block too, so keep one feed per line. */
 /*FEEDS*/
@@ -433,6 +472,10 @@ const FEEDS=[
 ['garowe','Garowe Online (Somalia)','https://www.garoweonline.com/en/rss','af','en',0,'SOM'],
 ['standard','The Standard (Kenya)','https://www.standardmedia.co.ke/rss/headlines.php','af','en',2,'KEN'],
 ['bbc','BBC Africa','https://feeds.bbci.co.uk/news/world/africa/rss.xml','in','en',0],
+['eco_mea','The Economist: Middle East and Africa','https://www.economist.com/middle-east-and-africa/rss.xml','in','en',1],
+['eco_intl','The Economist: International','https://www.economist.com/international/rss.xml','in','en',1],
+['eco_leaders','The Economist: Leaders','https://www.economist.com/leaders/rss.xml','in','en',1],
+['nyt_world','New York Times World','https://rss.nytimes.com/services/xml/rss/nyt/World.xml','in','en',1],
 ['guardian','The Guardian Africa','https://www.theguardian.com/world/africa/rss','in','en',0],
 ['nyt','New York Times Africa','https://rss.nytimes.com/services/xml/rss/nyt/Africa.xml','in','en',0],
 ['aljazeera','Al Jazeera','https://www.aljazeera.com/xml/rss/all.xml','in','en',1],
@@ -443,10 +486,35 @@ const FEEDS=[
 ['unnews','UN News Africa','https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml','in','en',0],
 ['crisisgroup','Crisis Group','https://www.crisisgroup.org/rss','in','en',1],
 ['scr','Security Council Report','https://www.securitycouncilreport.org/whatsinblue/feed','in','en',1],
-['reliefweb','ReliefWeb','https://reliefweb.int/updates/rss.xml','in','en',1]
+['reliefweb','ReliefWeb','https://reliefweb.int/updates/rss.xml','in','en',1],
+['peaceau','AU Peace and Security (PAPS)','https://www.peaceau.org/en/rss','an','en',0],
+['dppa','UN DPPA Politically Speaking','https://dppa.medium.com/feed','an','en',0],
+['cmi','CMI Martti Ahtisaari Peace Foundation','https://cmi.fi/feed/','an','en',0],
+['ecdpm','ECDPM','https://ecdpm.org/feed','an','en',0],
+['accord','ACCORD','https://www.accord.org.za/feed/','an','en',0]
 ];
 /*END FEEDS*/
 const FEED=Object.fromEntries(FEEDS.map(f=>[f[0],f]));
+const TZ={DZA:'Africa/Algiers',EGY:'Africa/Cairo',LBY:'Africa/Tripoli',MRT:'Africa/Nouakchott',MAR:'Africa/Casablanca',ESH:'Africa/El_Aaiun',TUN:'Africa/Tunis',BEN:'Africa/Porto-Novo',BFA:'Africa/Ouagadougou',CPV:'Atlantic/Cape_Verde',CIV:'Africa/Abidjan',GMB:'Africa/Banjul',GHA:'Africa/Accra',GIN:'Africa/Conakry',GNB:'Africa/Bissau',LBR:'Africa/Monrovia',MLI:'Africa/Bamako',NER:'Africa/Niamey',NGA:'Africa/Lagos',SEN:'Africa/Dakar',SLE:'Africa/Freetown',TGO:'Africa/Lome',BDI:'Africa/Bujumbura',CMR:'Africa/Douala',CAF:'Africa/Bangui',TCD:'Africa/Ndjamena',COG:'Africa/Brazzaville',COD:['Africa/Kinshasa','Africa/Lubumbashi'],GNQ:'Africa/Malabo',GAB:'Africa/Libreville',STP:'Africa/Sao_Tome',COM:'Indian/Comoro',DJI:'Africa/Djibouti',ERI:'Africa/Asmara',ETH:'Africa/Addis_Ababa',KEN:'Africa/Nairobi',MDG:'Indian/Antananarivo',MUS:'Indian/Mauritius',RWA:'Africa/Kigali',SYC:'Indian/Mahe',SOM:'Africa/Mogadishu',SSD:'Africa/Juba',SDN:'Africa/Khartoum',TZA:'Africa/Dar_es_Salaam',UGA:'Africa/Kampala',AGO:'Africa/Luanda',BWA:'Africa/Gaborone',SWZ:'Africa/Mbabane',LSO:'Africa/Maseru',MWI:'Africa/Blantyre',MOZ:'Africa/Maputo',NAM:'Africa/Windhoek',ZAF:'Africa/Johannesburg',ZMB:'Africa/Lusaka',ZWE:'Africa/Harare'};
+/* REC membership, December 2026 */
+const RECM={ECOWAS:'BEN CPV GMB GHA GIN GNB CIV LBR NGA SEN SLE TGO',ECCAS:'AGO BDI CMR CAF TCD COG COD GNQ GAB RWA STP',EAC:'BDI COD KEN RWA SOM SSD TZA UGA',IGAD:'DJI ETH KEN SOM SSD SDN UGA',SADC:'AGO BWA COM COD SWZ LSO MDG MWI MUS MOZ NAM SYC ZAF TZA ZMB ZWE',COMESA:'BDI COM COD DJI EGY ERI SWZ ETH KEN LBY MDG MWI MUS RWA SYC SOM SDN TUN UGA ZMB ZWE',AMU:'DZA LBY MRT MAR TUN'};
+const RECNOTE={MLI:'Left ECOWAS in January 2025; Alliance of Sahel States',BFA:'Left ECOWAS in January 2025; Alliance of Sahel States',NER:'Left ECOWAS in January 2025; Alliance of Sahel States',GNB:'Suspended by ECOWAS after the November 2025 coup',ERI:'Withdrew from IGAD in December 2025'};
+const recsOf=iso=>Object.keys(RECM).filter(k=>RECM[k].split(' ').includes(iso));
+/* ERM trigger domains: keyword rules on headline and summary, English and French */
+const W=s=>new RegExp('(^|[^a-z])('+s+')(?=[^a-z]|$)');
+const TRIG={
+  gov:{n:'Governance and elections',s:'Governance',rgb:'255,176,32',re:W("elections?|electoral|polls?|voters?|voting|ballots?|referendum|constitution(al)?|term limits?|third term|coup|coups|putsch|junta|transition(al)?|unconstitutional|impeach(ment)?|state of emergency|curfew|parliament|inaugurat(ed|ion)|sworn in|opposition|scrutin|electorale?s?|constitutionnel(le)?|coup d'etat|junte|presidentielle|legislatives")},
+  vio:{n:'Political violence',s:'Violence',rgb:'255,59,92',re:W("attacks?|attacked|clash(es|ed)?|killed|killings?|massacres?|militias?|communal|intercommunal|inter-communal|ethnic|hate speech|lynch(ed|ing)?|xenophob(ic|ia)|bandits?|jihadists?|insurgents?|violence|riots?|crackdown|abduct(ed|ion|ions)?|kidnap(ped|ping|pings)?|drone strikes?|airstrikes?|air strikes?|shelling|gunmen|attaques?|affrontements?|tues|milices?|communautaires?|ethniques?|discours de haine|violences|enlevements?|frappes?")},
+  pea:{n:'Peace processes',s:'Peace process',rgb:'44,245,160',re:W("ceasefire|cease-fire|truce|peace (deal|agreement|accord|talks|process|plan|pact|negotiations|conference|initiative)|peace|mediation|mediators?|mediated|special envoy|envoys?|national dialogue|dialogue|disarmament|demobili[sz]ation|ddr|power-sharing|roadmap|good offices|cessez-le-feu|treve|accord de paix|negociations|pourparlers|mediateurs?|envoye special")},
+  spi:{n:'Cross-border spillover',s:'Spillover',rgb:'69,216,255',re:W("cross-border|across the border|borders?|spillover|spill over|neighbo(u)?ring|incursions?|refugees?|fled (in)?to|transnational|regional security|transfrontaliere?s?|frontieres?|refugies")}
+};
+/* who is responding: name, rule on normalised text, rule on the original text (acronyms) */
+const ACT=[['AU',W("african union|union africaine|au commission|peace and security council|conseil de paix et de securite|panel of the wise|au high representative"),/\bAU\b|\bPSC\b|\bUA\b/],['ECOWAS',W('ecowas|cedeao')],['IGAD',W('igad')],['SADC',W('sadc')],['EAC',W('east african community'),/\bEAC\b/],['ECCAS',W('eccas|ceeac')],['COMESA',W('comesa')],['UN',W('united nations|security council|nations unies|monusco|unmiss|minusca|unsmil|unowas|unoca|minurso|unisfa'),/\bUN\b|\bONU\b/],['EU',W('european union|union europeenne'),/\bEU\b|\bUE\b/],['Envoy',W('special envoy|envoys?|special representative|envoye special')],['Mediation',W('mediation|mediators?|mediated|preventive diplomacy|shuttle diplomacy|good offices|mediateurs?')],['Observers',W('observers?|observation mission|fact-finding|observateurs?')]];
+const RESPONDERS=new Set(['AU','ECOWAS','IGAD','SADC','EAC','ECCAS','COMESA']);
+const ACTG={AU:a=>a.includes('AU'),RECs:a=>a.some(x=>['ECOWAS','IGAD','SADC','EAC','ECCAS','COMESA'].includes(x)),UN:a=>a.includes('UN'),EU:a=>a.includes('EU'),Mediation:a=>a.includes('Mediation')||a.includes('Envoy')};
+const ANALYSIS=new Set(['amani','crisisgroup','scr','peaceau','dppa','cmi','ecdpm','accord']);
+const OUTLET={eco:f=>f.startsWith('eco_'),nyt:f=>f==='nyt'||f==='nyt_world',aj:f=>f==='aljazeera'};
+const OUTHOST={eco:'economist.com',nyt:'nytimes.com',aj:'aljazeera.com'};
 
 /* ---------- country detection in text ---------- */
 const BLOCK=['papua new guinea','new guinea','gulf of guinea','guinea pig','guinea pigs','guinea fowl','congo basin','congo river','niger river'];
@@ -459,16 +527,31 @@ function detect(text){let s=norm(text);const f=new Set();for(const x of ALI){if(
 const SEC=/(^|[^a-z])(attack(s|ed|ers)?|clash(es|ed)?|kill(ed|ing|ings)?|dead|deaths?|drones?|air ?strikes?|shelling|militias?|militants?|rebels?|insurgen(ts?|cy)|jihadists?|terror(ist|ists|ism)?|coup|putsch|junta|protests?|protesters|riots?|bomb(s|ing|ings)?|explosions?|ambush(ed)?|kidnap(ped|ping|pings)?|abduct(ed|ion|ions)?|massacres?|fighting|offensive|ceasefire|truce|troops|soldiers|armed|army|military|violence|unrest|siege|displaced|refugees?|attaques?|affrontements?|tues|morts|frappes?|milices?|rebelles|d?jihadistes?|coup d'etat|junte|manifestations?|enlevements?|combats|cessez-le-feu|armee|militaires|violences|deplaces|refugies|insecurite)(?=[^a-z]|$)/;
 const topicRe={};
 function matchT(topic,text){const k=norm(topic).replace(/"/g,'').trim();if(!k)return false;const re=topicRe[k]||(topicRe[k]=new RegExp('(^|[^a-z0-9])'+escRe(k).replace(/\s+/g,'\\s+')+'(?=[^a-z0-9]|$)'));return re.test(norm(text))}
-function mkItem(u,t,x,d,f){if(!t)return null;let c=detect(t+' . '+x);const sec=SEC.test(norm(t+' '+x));if(!c.length&&(f[5]===1||(f[5]===2&&!sec)))return null;let h=false;if(!c.length&&f[6]){c=[f[6]];h=true}return{u,t,x,d,s:f[1],f:f[0],g:f[3],l:f[4],c,sec,h}}
+function classify(it,n){
+  n=n||norm(it.t+' '+it.x);const e=[],a=[],raw=it.t+' '+it.x;
+  if(it.c.length){for(const k in TRIG)if(TRIG[k].re.test(n))e.push(k);if(!e.includes('spi')&&it.c.length>=2&&(e.includes('vio')||it.sec))e.push('spi')}
+  for(const [name,re,cs] of ACT)if(re.test(n)||(cs&&cs.test(raw)))a.push(name);
+  it.e=e;it.a=a;it.r=a.some(x=>RESPONDERS.has(x))||(it.c.length>0&&a.some(x=>x==='Envoy'||x==='Mediation'||x==='Observers'));
+}
+/* k: shown in the general tabs and counted on the map; outlet tabs show every item from that outlet */
+function mkItem(u,t,x,d,f,img,by){
+  if(!t)return null;
+  let c=detect(t+' . '+x);const n=norm(t+' '+x),sec=SEC.test(n);
+  const k=!(!c.length&&(f[5]===1||(f[5]===2&&!sec)));
+  let h=false;if(k&&!c.length&&f[6]){c=[f[6]];h=true}
+  const it={u,t,x,d,s:f[1],f:f[0],g:f[3],l:f[4],c,sec,h,k,i:/^https:\/\//.test(img||'')?img:'',by:String(by||'').slice(0,80)};
+  classify(it,n);return it;
+}
 
 /* ---------- state ---------- */
 const S={items:[],feedStat:{},api:{},meta:null,gdacs:[],quakes:[],out:{},events:[],air:[],airNow:0,att:{},attSec:{},evC:{},
   topics:store.get('topics',null)||STARTER.slice(),web:store.get('web',{}),webState:{},exp:new Set(),
-  tab:store.get('tab','af'),region:'All',q:'',sec:false,country:null,
+  tab:store.get('tab','af'),view:store.get('view','feed'),etab:store.get('etab','trig'),edom:'',ecty:'',actg:'All',afOnly:false,elec:[],
+  region:'All',q:'',sec:false,country:null,
   layers:Object.assign({att:true,ev:true,air:true,susp:true,ops:true,unof:false,recs:matchMedia('(min-width:901px)').matches,hz:true,eq:true,net:true},store.get('layers',{})),
   base:store.get('base','dark'),key:store.get('key',''),loadedAt:0,cached:false};
 const cachedItems=store.get('items',null);
-if(cachedItems&&cachedItems.items&&Date.now()-cachedItems.t<36*HOUR){S.items=cachedItems.items;S.loadedAt=cachedItems.t;S.cached=true}
+if(cachedItems&&cachedItems.items&&Date.now()-cachedItems.t<36*HOUR){S.items=cachedItems.items;S.loadedAt=cachedItems.t;S.cached=true;for(const it of S.items){if(it.k===undefined)it.k=true;if(!it.e)classify(it)}}
 
 /* ---------- map ---------- */
 const wide=()=>matchMedia('(min-width:901px)').matches;
@@ -495,16 +578,27 @@ function setBase(b){
 $('#base').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBase(b.dataset.b)});
 $('#zi').addEventListener('click',()=>map.zoomIn());
 $('#zo').addEventListener('click',()=>map.zoomOut());
-const LAYERS=[['att','att','News attention, 48 h'],['ev','ev','Conflict and unrest events'],['air','air','Military aircraft'],['susp','susp','Suspended from the AU'],['ops','op','Peace operations'],['unof','of','UN political offices'],['recs','rec','AU and regional bodies'],['hz','hz','Disaster alerts'],['eq','eq','Earthquakes, 7 days'],['net','net','Internet disruptions over 1 h, 7 days']];
+const LAYERS=[['att','att','News attention'],['ev','ev','Conflict and unrest events'],['air','air','Military aircraft'],['susp','susp','Suspended from the AU'],['ops','op','Peace operations'],['unof','of','UN political offices'],['recs','rec','AU and regional bodies'],['hz','hz','Disaster alerts'],['eq','eq','Earthquakes, 7 days'],['net','net','Internet disruptions over 1 h, 7 days']];
 function renderLayers(){
   const cnt={ev:S.events.length,air:S.air.length,hz:S.gdacs.length,eq:S.quakes.length,net:Object.keys(S.out).length};
-  $('#lyrList').innerHTML=LAYERS.map(([k,sw,label])=>`<label><input type="checkbox" data-l="${k}"${S.layers[k]?' checked':''}><span class="sw sw-${sw}"></span>${label}${cnt[k]!=null&&(k==='ev'||k==='air')&&!(S.api[k]&&S.api[k].ok)?'<small>hosted site</small>':cnt[k]!=null?`<small>${cnt[k]}</small>`:''}</label>`+(k==='att'?'<div class="keyl">Brighter means more headlines name the country: coverage, not a count of events.</div>':'')).join('');
+  $('#lyrList').innerHTML=LAYERS.map(([k,sw,label])=>`<label><input type="checkbox" data-l="${k}"${S.layers[k]?' checked':''}><span class="sw sw-${sw}"></span>${k==='att'?(S.view==='erm'?'ERM trigger signals, 72 h':'News attention, 48 h'):label}${cnt[k]!=null&&(k==='ev'||k==='air')&&!(S.api[k]&&S.api[k].ok)?'<small>hosted site</small>':cnt[k]!=null?`<small>${cnt[k]}</small>`:''}</label>`+(k==='att'?`<div class="keyl">${S.view==='erm'?'Brighter means more headlines match an ERM trigger domain.':'Brighter means more headlines name the country: coverage, not a count of events.'}</div>`:'')).join('');
 }
 $('#lyrList').addEventListener('change',e=>{const k=e.target.dataset.l;if(!k)return;S.layers[k]=e.target.checked;store.set('layers',S.layers);applyLayers()});
 function applyLayers(){for(const [k,g] of Object.entries(G)){if(S.layers[k])g.addTo(map);else map.removeLayer(g)}paint()}
 
 const isoOf=f=>{const p=f.properties;let i=(p.ISO_A3_EH&&p.ISO_A3_EH!=='-99')?p.ISO_A3_EH:((p.ISO_A3&&p.ISO_A3!=='-99')?p.ISO_A3:p.ADM0_A3);if(i==='SOL')i='SOM';return i};
-function tipFor(iso){const c=CO[iso],n=S.att[iso]||0,s=S.attSec[iso]||0,e=S.evC[iso]||0;return `<b>${esc(c.name)}</b><br>${n} headline${n===1?'':'s'} in 48 h${s?` · ${s} security`:''}${e?`<br>${e} conflict and unrest reports, 24 h`:''}${SUSP[iso]?'<br><span style="color:#ffb020">Suspended from the AU since '+esc(SUSP[iso])+'</span>':''}`}
+function offMin(z,d){d=d||new Date();const p={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d))p[x.type]=x.value;return Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute)-Math.floor(d.getTime()/6e4)*6e4)/6e4)}
+const fmtOff=m=>'UTC'+(m>=0?'+':'−')+Math.floor(Math.abs(m)/60)+(Math.abs(m)%60?':'+String(Math.abs(m)%60).padStart(2,'0'):'');
+function tzTime(z){try{return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:z})}catch(e){return '--:--'}}
+const zonesOf=iso=>[].concat(TZ[iso]||[]);
+function localTimeHTML(iso){
+  const zs=zonesOf(iso);let addis=180;try{addis=offMin('Africa/Addis_Ababa')}catch(e){}
+  return zs.map((z,i)=>{let off;try{off=offMin(z)}catch(e){return ''}const dh=(off-addis)/60;
+    const rel=dh===0?'same time as Addis Ababa':`${Math.abs(dh)} h ${dh<0?'behind':'ahead of'} Addis Ababa`;
+    const lab=zs.length>1?(i?' · east (Lubumbashi, Goma)':' · west (Kinshasa)'):'';
+    return `<div class="lt"><span class="lbl">Local time${lab}</span><b>${esc(tzTime(z))}</b><span class="pm">${esc(fmtOff(off))} · ${esc(rel)}</span></div>`}).join('');
+}
+function tipFor(iso){const c=CO[iso],n=S.att[iso]||0,s=S.attSec[iso]||0,e=S.evC[iso]||0,z=zonesOf(iso)[0];return `<b>${esc(c.name)}</b>${z?` <span class="pm">${esc(tzTime(z))} local</span>`:''}<br>${S.view==='erm'?`${S.trigC[iso]||0} trigger signal${(S.trigC[iso]||0)===1?'':'s'} in 72 h<br>`:''}${n} headline${n===1?'':'s'} in 48 h${s?` · ${s} security`:''}${e?`<br>${e} conflict and unrest reports, 24 h`:''}${SUSP[iso]?'<br><span style="color:#ffb020">Suspended from the AU since '+esc(SUSP[iso])+'</span>':''}`}
 function hover(iso,on){for(const l of byIso[iso]||[]){const el=l.getElement&&l.getElement();if(el)el.classList.toggle('hov',on)}}
 function islands(list){for(const c of list){const m=L.circleMarker([c.lat,c.lon],{radius:7,className:'cty isl',weight:1.2});m.on('click',()=>selectCountry(c.i3));m.bindTooltip(()=>tipFor(c.i3),{className:'tip',direction:'top',offset:[0,-6]});m.addTo(map);byIso[c.i3]=[m]}}
 async function loadGeo(){
@@ -530,17 +624,19 @@ function attention(){
   const cut=Date.now()-48*HOUR,n={},s={},sa={};
   for(const it of S.items){if(it.d<cut)continue;for(const c of it.c){if(it.sec)sa[c]=(sa[c]||0)+1;if(it.h)continue;n[c]=(n[c]||0)+1;if(it.sec)s[c]=(s[c]||0)+1}}
   S.att=n;S.attSec=s;S.secAll=sa;
+  const tc={},tcut=Date.now()-72*HOUR;for(const it of S.items){if(it.d<tcut||!it.e||!it.e.length)continue;for(const c of it.c)tc[c]=(tc[c]||0)+1}S.trigC=tc;
   const e={};for(const ev of S.events)e[ev.iso]=(e[ev.iso]||0)+num(ev.n,1);S.evC=e;
 }
 function paint(){
   attention();
-  const max=Math.max(1,...Object.values(S.att));
+  const src=S.view==='erm'?S.trigC:S.att;
+  const max=Math.max(1,...Object.values(src));
   for(const [iso,ls] of Object.entries(byIso)){
-    const v=S.att[iso]||0,lvl=S.layers.att&&v?Math.min(5,Math.max(1,Math.ceil(5*Math.sqrt(v/max)))):0;
+    const v=src[iso]||0,lvl=S.layers.att&&v?Math.min(5,Math.max(1,Math.ceil(5*Math.sqrt(v/max)))):0;
     for(const l of ls){const el=l.getElement&&l.getElement();if(!el)continue;for(let k=0;k<6;k++)el.classList.toggle('a'+k,k===lvl);el.classList.toggle('susp',!!(S.layers.susp&&SUSP[iso]));el.classList.toggle('sel',S.country===iso)}
   }
   G.att.clearLayers();
-  Object.entries(S.att).sort((a,b)=>b[1]-a[1]).slice(0,10).forEach(([iso,v])=>{const c=CO[iso];L.marker([c.lat,c.lon],{icon:L.divIcon({className:'dv',html:`<span class="lab">${esc(c.name)}<b>${v}</b></span>`,iconSize:null}),zIndexOffset:-200,keyboard:false}).on('click',()=>selectCountry(iso)).addTo(G.att)});
+  Object.entries(src).sort((a,b)=>b[1]-a[1]).slice(0,10).forEach(([iso,v])=>{const c=CO[iso];L.marker([c.lat,c.lon],{icon:L.divIcon({className:'dv',html:`<span class="lab">${esc(c.name)}<b>${v}</b></span>`,iconSize:null}),zIndexOffset:-200,keyboard:false}).on('click',()=>selectCountry(iso)).addTo(G.att)});
 }
 
 /* static layers */
@@ -573,7 +669,9 @@ async function rssFeed(f){
       if(x.length>260)x=x.slice(0,257).replace(/\s+\S*$/,'')+'…';
       const pd=String(it.pubDate||'');
       const d=Date.parse(pd.replace(' ','T')+(/(Z|[+-]\d\d:?\d\d)$/.test(pd)?'':'Z'))||Date.now();
-      const i=mkItem(it.link,txt(it.title),x,d,f);if(i)out.push(i);
+      let img=it.thumbnail||'';const en=it.enclosure;if(!img&&en&&!Array.isArray(en)&&(en.link||en.thumbnail)&&(/image/.test(en.type||'')||/\.(jpe?g|png|webp)(\?|$)/i.test(en.link||'')))img=en.link||en.thumbnail;
+      if(!img&&it.description&&/<img/i.test(it.description)){const im=DP.parseFromString(it.description,'text/html').querySelector('img');if(im)img=im.getAttribute('src')||''}
+      const i=mkItem(it.link,txt(it.title),x,d,f,img,it.author);if(i)out.push(i);
     }
     S.feedStat[f[0]]={ok:true,n:out.length,at:Date.now(),via:'browser'};
     return out;
@@ -584,7 +682,7 @@ async function loadNews(){
   if(metaAge()<3*HOUR&&S.meta.feeds){
     try{
       const j=await getJSON('data/news.json?t='+S.meta.gen_ms,25000);
-      for(const r of j.items||[]){const f=FEED[r.f];if(!f)continue;const it=mkItem(r.u,r.t,r.x||'',num(r.d,Date.now()),f);if(it)res.push(it)}
+      for(const r of j.items||[]){const f=FEED[r.f];if(!f)continue;const it=mkItem(r.u,r.t,r.x||'',num(r.d,Date.now()),f,r.i,r.a);if(it)res.push(it)}
       todo=[];
       for(const f of FEEDS){const st=S.meta.feeds[f[0]];if(st&&st.ok)S.feedStat[f[0]]={ok:true,n:st.n,at:S.meta.gen_ms,via:'server'};else todo.push(f)}
     }catch(e){todo=FEEDS.slice()}
@@ -597,8 +695,8 @@ async function loadNews(){
     res.sort((a,b)=>b.d-a.d);
     const seen=new Set(),items=[];
     for(const it of res){const k2=norm(it.t).replace(/[^a-z0-9]/g,'').slice(0,90);if(seen.has(it.u)||seen.has(k2))continue;seen.add(it.u);seen.add(k2);items.push(it)}
-    S.items=items.slice(0,1500);S.loadedAt=Date.now();S.cached=false;
-    store.set('items',{t:S.loadedAt,items:S.items.filter(it=>it.d>Date.now()-72*HOUR).slice(0,600)});
+    S.items=items.slice(0,2000);S.loadedAt=Date.now();S.cached=false;
+    store.set('items',{t:S.loadedAt,items:S.items.filter(it=>it.d>Date.now()-72*HOUR).slice(0,700)});
   }
 }
 
@@ -729,46 +827,148 @@ async function webRun(){
 }
 
 /* ---------- side panel ---------- */
-$('#regions').innerHTML=['All','North','West','Central','East','Southern'].map(r=>`<button class="chip" type="button" data-r="${r}" aria-pressed="false">${r==='All'?'All':r}</button>`).join('')+'<button class="chip sec" type="button" id="secBtn" aria-pressed="false">Security</button>';
+const VIEWS={feed:[['af','African press'],['in','International'],['watch','Watchlist'],['eco','Economist'],['nyt','NYT'],['aj','Al Jazeera']],erm:[['trig','Triggers'],['resp','Response'],['elec','Elections'],['anal','Analysis'],['ref','References']]};
+const REGIONS=['All','North','West','Central','East','Southern'];
 const topicsFor=it=>S.topics.filter(t=>matchT(t,it.t+' '+it.x));
-function itemHTML(it){
-  const w=topicsFor(it);
+const ctyTags=c=>c.map(i=>`<button class="tag" type="button" data-iso="${i}">${esc(CO[i].name)}</button>`).join('');
+const trigTags=e=>(e||[]).map(k=>`<button class="tag d-${k}" type="button" data-dom="${k}">${esc(TRIG[k].s)}</button>`).join('');
+const inRegion=it=>S.region==='All'||it.c.some(c=>CO[c].reg===S.region);
+const qMatch=it=>{const q=norm(S.q).trim();return !q||norm(it.t+' '+it.x+' '+it.s).includes(q)};
+function itemHTML(it,o){
+  o=o||{};const w=topicsFor(it);
   return `<article class="it"><div class="m"><span class="s">${esc(it.s)}</span><time title="${esc(when(it.d))}">${esc(ago(it.d))}</time>${it.l==='fr'?'<span>FR</span>':''}</div>`+
   `<a class="t" href="${href(it.u)}" target="_blank" rel="noopener">${esc(it.t)}</a>${it.x?`<p>${esc(it.x)}</p>`:''}`+
-  `<div class="tags">${it.sec?'<span class="tag sec">Security</span>':''}${w.map(t=>`<span class="tag w">${esc(t)}</span>`).join('')}${it.c.map(c=>`<button class="tag" type="button" data-iso="${c}">${esc(CO[c].name)}</button>`).join('')}</div></article>`;
+  `<div class="tags">${o.trig?trigTags(it.e):(it.sec?'<span class="tag sec">Security</span>':'')}${o.act?(it.a||[]).map(a=>`<span class="tag act">${esc(a)}</span>`).join(''):''}${w.map(t=>`<span class="tag w">${esc(t)}</span>`).join('')}${ctyTags(it.c)}</div></article>`;
+}
+function cardHTML(it,host){
+  return `<article class="it card">${it.i?`<a class="ci" href="${href(it.u)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${href(it.i)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>`:''}`+
+  `<div class="m"><span class="s">${esc(it.s)}</span><time title="${esc(when(it.d))}">${esc(ago(it.d))}</time>${it.by?`<span>${esc(it.by)}</span>`:''}</div>`+
+  `<a class="t" href="${href(it.u)}" target="_blank" rel="noopener">${esc(it.t)}</a>${it.x?`<p>${esc(it.x)}</p>`:''}`+
+  `<div class="tags">${it.sec?'<span class="tag sec">Security</span>':''}${ctyTags(it.c)}</div><a class="read" href="${href(it.u)}" target="_blank" rel="noopener">Read on ${esc(host)} →</a></article>`;
 }
 function webHTML(a){
   return `<article class="it"><div class="m"><span class="s">${esc(a.s)}</span><time title="${esc(when(a.d))}">${esc(ago(a.d))}</time></div><a class="t" href="${href(a.u)}" target="_blank" rel="noopener">${esc(a.t)}</a>`+
-  (a.c&&a.c.length?`<div class="tags">${a.c.map(c=>`<button class="tag" type="button" data-iso="${c}">${esc(CO[c].name)}</button>`).join('')}</div>`:'')+'</article>';
+  (a.c&&a.c.length?`<div class="tags">${ctyTags(a.c)}</div>`:'')+'</article>';
 }
-function filtered(){const q=norm(S.q).trim();return S.items.filter(it=>it.g===S.tab&&(S.region==='All'||it.c.some(c=>CO[c].reg===S.region))&&(!S.sec||it.sec)&&(!q||norm(it.t+' '+it.x+' '+it.s).includes(q)))}
+const general=()=>S.items.filter(it=>it.k);
+const outletItems=k=>S.items.filter(it=>OUTLET[k](it.f));
+const trigItems=(h=72)=>{const cut=Date.now()-h*HOUR;return S.items.filter(it=>it.d>=cut&&it.e&&it.e.length&&it.c.length)};
+const respItems=()=>{const cut=Date.now()-7*24*HOUR;return S.items.filter(it=>it.d>=cut&&it.r)};
+const analItems=()=>{const cut=Date.now()-14*24*HOUR;return S.items.filter(it=>it.d>=cut&&ANALYSIS.has(it.f))};
+function upcomingElec(days){const now=Date.now(),to=now+days*864e5;return S.elec.filter(e=>e.d>=now-864e5&&e.d<=to)}
 function renderCounts(){
-  const day=Date.now()-24*HOUR;
-  $('#n-af').textContent=S.items.filter(i=>i.g==='af'&&i.d>=day).length||'';
-  $('#n-in').textContent=S.items.filter(i=>i.g==='in'&&i.d>=day).length||'';
-  $('#n-watch').textContent=S.items.filter(it=>it.d>=day&&topicsFor(it).length).length||'';
+  const day=Date.now()-24*HOUR,set=(k,v)=>{const el=$('#n-'+k);if(el)el.textContent=v||''};
+  set('af',S.items.filter(i=>i.k&&i.g==='af'&&i.d>=day).length);
+  set('in',S.items.filter(i=>i.k&&i.g==='in'&&i.d>=day).length);
+  set('watch',S.items.filter(it=>it.d>=day&&topicsFor(it).length).length);
+  for(const k of ['eco','nyt','aj'])set(k,outletItems(k).filter(i=>i.d>=day).length);
+  set('trig',trigItems().length);set('resp',respItems().length);set('elec',upcomingElec(90).length);set('anal',analItems().length);
+}
+function renderCtrls(){
+  const chip=(attr,val,label,on,cls)=>`<button class="chip${cls?' '+cls:''}" type="button" ${attr}="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`;
+  let h=REGIONS.map(r=>chip('data-r',r,r,S.region===r)).join('');
+  if(S.view==='feed'&&(S.tab==='af'||S.tab==='in'))h+=chip('data-sec','1','Security',S.sec,'sec');
+  if(S.view==='feed'&&OUTLET[S.tab])h+=chip('data-afo','1','Africa only',S.afOnly);
+  if(S.view==='erm'&&S.etab==='trig')h+='<div class="row" style="width:100%;margin-top:2px">'+chip('data-dom','','All domains',!S.edom)+Object.entries(TRIG).map(([k,d])=>chip('data-dom',k,d.s,S.edom===k)).join('')+'</div>';
+  if(S.view==='erm'&&S.etab==='resp')h+='<div class="row" style="width:100%;margin-top:2px">'+['All','AU','RECs','UN','EU','Mediation'].map(k=>chip('data-actg',k,k==='Mediation'?'Envoys and mediation':k,S.actg===k)).join('')+'</div>';
+  if(S.view==='erm'&&S.ecty&&(S.etab==='trig'||S.etab==='resp'))h+='<div class="row" style="width:100%;margin-top:2px">'+chip('data-ecty','',`${CO[S.ecty].name} ×`,true)+'</div>';
+  $('#regions').innerHTML=h;
 }
 function renderTabs(){
-  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(!S.country&&t.dataset.tab===S.tab)));
-  $('#ctrls').hidden=!!S.country||S.tab==='watch';
-  $('#wform').hidden=!!S.country||S.tab!=='watch';
-  document.querySelectorAll('#regions [data-r]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===S.region)));
-  $('#secBtn').setAttribute('aria-pressed',String(S.sec));
+  const cur=S.view==='erm'?S.etab:S.tab;
+  $('#tabs').innerHTML=VIEWS[S.view].map(([k,n])=>`<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${!S.country&&k===cur}">${esc(n)}<span class="n" id="n-${k}"></span></button>`).join('');
+  document.querySelectorAll('#view button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.view)));
+  const showC=!S.country&&!(S.view==='feed'&&S.tab==='watch')&&!(S.view==='erm'&&S.etab==='ref');
+  $('#ctrls').hidden=!showC;
+  $('#wform').hidden=!!S.country||S.view!=='feed'||S.tab!=='watch';
+  if(showC)renderCtrls();
   $('#topicChips').innerHTML=S.topics.map(t=>`<span class="tchip">${esc(t)}<button type="button" data-rm="${esc(t)}" aria-label="Remove ${esc(t)}">×</button></span>`).join('');
   $('#starter').hidden=!!store.get('topics',null);
+  renderCounts();
 }
 function renderList(){
   const el=$('#list');
   if(S.country){el.innerHTML=countryHTML(S.country);fillWiki(S.country);$('#foot').textContent='';return}
+  if(S.view==='erm'){el.innerHTML={trig:trigHTML,resp:respHTML,elec:elecHTML,anal:analHTML,ref:refHTML}[S.etab]();footer();return}
   if(S.tab==='watch'){el.innerHTML=watchHTML();footer();return}
-  const list=filtered();
-  el.innerHTML=list.length?list.slice(0,200).map(itemHTML).join(''):`<p class="note">${S.items.length?'No headlines match these filters.':'Headlines are loading.'}</p>`;
+  if(OUTLET[S.tab]){
+    const list=outletItems(S.tab).filter(it=>(!S.afOnly||it.c.length)&&inRegion(it)&&qMatch(it));
+    el.innerHTML=(S.tab==='eco'?'<p class="note">Previews come from The Economist\'s public feeds; the full articles may need a subscription.</p>':'')+
+      (list.length?list.slice(0,120).map(it=>cardHTML(it,OUTHOST[S.tab])).join(''):`<p class="note">${S.items.length?'No articles match these filters.':'Articles are loading.'}</p>`);
+    footer();return;
+  }
+  const list=general().filter(it=>it.g===S.tab&&inRegion(it)&&(!S.sec||it.sec)&&qMatch(it));
+  el.innerHTML=list.length?list.slice(0,200).map(it=>itemHTML(it)).join(''):`<p class="note">${S.items.length?'No headlines match these filters.':'Headlines are loading.'}</p>`;
   footer();
 }
 function footer(){
   const ok=FEEDS.filter(f=>S.feedStat[f[0]]&&S.feedStat[f[0]].ok).length,tried=Object.keys(S.feedStat).length;
   $('#foot').innerHTML=(tried?`${ok}/${FEEDS.length} feeds answered · `:'')+'<button class="link" type="button" data-src="1">Sources and settings</button>';
 }
+
+/* ---------- ERM ---------- */
+function trigHTML(){
+  const base=trigItems(),m={};
+  for(const it of base)for(const c of it.c){const r=m[c]=m[c]||{gov:0,vio:0,pea:0,spi:0,t:0};for(const k of it.e)r[k]++;r.t++}
+  const rows=Object.entries(m).filter(([c])=>S.region==='All'||CO[c].reg===S.region).sort((a,b)=>b[1].t-a[1].t).slice(0,10);
+  const mx={};for(const k in TRIG)mx[k]=Math.max(1,...rows.map(r=>r[1][k]));
+  const board=rows.length?`<h3 class="sh">Trigger board<span>headlines per domain, last 72 h</span></h3><div class="tb"><table class="trg"><thead><tr><th></th>${Object.values(TRIG).map(d=>`<th>${esc(d.s)}</th>`).join('')}</tr></thead><tbody>`+
+    rows.map(([c,r])=>`<tr><th><button type="button" data-ecty="${c}" aria-pressed="${S.ecty===c}">${esc(CO[c].name)}</button></th>`+
+      Object.entries(TRIG).map(([k,d])=>{const v=r[k],a=v?(.12+.5*v/mx[k]).toFixed(2):0;return `<td><button type="button" class="${v?'':'z'}" data-cell="${c}|${k}" aria-pressed="${S.ecty===c&&S.edom===k}" style="${v?`background:rgba(${d.rgb},${a});border-color:rgba(${d.rgb},.5)`:''}" aria-label="${esc(CO[c].name)}, ${esc(d.n)}: ${v}">${v||'·'}</button></td>`}).join('')+'</tr>').join('')+
+    '</tbody></table></div><p class="note">Keyword matches on headlines and summaries in English and French. A prompt to read the stories, not a risk score.</p>':'<p class="note">No trigger signals in the current feeds yet.</p>';
+  const list=base.filter(it=>(!S.edom||it.e.includes(S.edom))&&(!S.ecty||it.c.includes(S.ecty))&&inRegion(it)&&qMatch(it));
+  return board+`<h3 class="sh">${esc(S.edom?TRIG[S.edom].n:'All trigger signals')}${S.ecty?' · '+esc(CO[S.ecty].name):''}<span>${list.length} in 72 h</span></h3>`+
+    (list.length?list.slice(0,150).map(it=>itemHTML(it,{trig:1})).join(''):'<p class="note">Nothing matches these filters.</p>');
+}
+function respHTML(){
+  const list=respItems().filter(it=>(S.actg==='All'||ACTG[S.actg](it.a))&&(!S.ecty||it.c.includes(S.ecty))&&inRegion(it)&&qMatch(it));
+  const by={};for(const it of respItems())for(const a of it.a)by[a]=(by[a]||0)+1;
+  return `<h3 class="sh">Preventive diplomacy and response<span>AU, RECs, envoys, mediation and observers in the news, 7 days</span></h3>`+
+    `<p class="note">${['AU','ECOWAS','IGAD','SADC','EAC','ECCAS','UN','EU','Envoy','Mediation'].filter(a=>by[a]).map(a=>`${esc(a)} ${by[a]}`).join(' · ')||'No mentions yet.'}</p>`+
+    (list.length?list.slice(0,150).map(it=>itemHTML(it,{act:1,trig:1})).join(''):'<p class="note">Nothing matches these filters.</p>');
+}
+const ELT=t=>String(t).replace('head of state/presidential','Presidential').replace('national parliament','Parliament').replace('regional parliament','Regional parliament').replace('local (nationwide)','Local elections').replace(/^presidential$/,'Presidential').replace(/^./,c=>c.toUpperCase());
+function elecHTML(){
+  if(!S.api.elec)return '<p class="note">Loading the election calendar…</p>';
+  if(!S.api.elec.ok)return `<p class="note">The election calendar didn't load (${esc(S.api.elec.err)}). <a href="https://europe-elects.github.io/african-calendar/" target="_blank" rel="noopener">Open Africa Elects</a></p>`;
+  const now=Date.now(),groups={};
+  for(const e of S.elec.filter(e=>e.d>=now-45*864e5&&e.d<=now+365*864e5&&(S.region==='All'||CO[e.iso].reg===S.region)&&(!norm(S.q).trim()||norm(e.cn+' '+e.t).includes(norm(S.q).trim())))){
+    const k=e.iso+'|'+e.d+'|'+e.cn;(groups[k]=groups[k]||{...e,types:[]}).types.push(ELT(e.t)+(e.l&&e.l!=='session'?` (${e.l})`:''));
+  }
+  const rows=Object.values(groups).sort((a,b)=>a.d-b.d);let month='',h=`<h3 class="sh">African elections<span>past 45 days and next 12 months</span></h3>`;
+  const gov7=iso=>S.items.filter(it=>it.d>=now-7*864e5&&it.c.includes(iso)&&it.e&&it.e.includes('gov')).length;
+  for(const e of rows){
+    const d=new Date(e.d),mk=d.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+    if(mk!==month){month=mk;h+=`<div class="el-m">${esc(mk)}</div>`}
+    const g=gov7(e.iso);
+    h+=`<div class="el${e.d<now-864e5?' past':''}"><div class="dt">${e.ok?esc(d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})):'TBC'}<small>${e.ok?(e.d<now-864e5?'held':'scheduled'):'date not set'}</small></div>`+
+      `<div><button class="nmb" type="button" data-iso="${e.iso}">${esc(e.cn)}</button><span class="ty">${esc([...new Set(e.types)].join(' · '))}</span>`+
+      `<div class="tags">${SUSP[e.iso]?'<span class="tag d-gov">AU-suspended</span>':''}${g?`<button class="tag d-gov" type="button" data-cell="${e.iso}|gov">${g} governance headline${g===1?'':'s'}, 7 days</button>`:''}</div></div></div>`;
+  }
+  return (rows.length?h:'<p class="note">No elections match these filters.</p>')+`<p class="note">Calendar from <a href="https://europe-elects.github.io/african-calendar/" target="_blank" rel="noopener">Africa Elects</a>${S.api.elec.upd?', updated '+esc(new Date(S.api.elec.upd).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})):''}. "TBC" dates are expected but not yet set.</p>`;
+}
+function analHTML(){
+  const list=analItems().filter(it=>inRegion(it)&&qMatch(it));
+  return `<h3 class="sh">Peace and security analysis<span>AU PAPS, Amani Africa, Crisis Group, Security Council Report, UN DPPA, CMI and others, 14 days</span></h3>`+
+    (list.length?list.slice(0,150).map(it=>itemHTML(it,{trig:1})).join(''):'<p class="note">Nothing in the analysis feeds yet.</p>');
+}
+const REFS=[
+ ['AU and the APSA',[['AU Peace and Security (PAPS)','https://www.peaceau.org/en','PSC communiqués, press releases and PAPS news'],['Amani Africa','https://amaniafrica-et.org/','Insights on the PSC monthly programme and sessions'],['ISS PSC Report','https://issafrica.org/pscreport','Analysis of PSC decisions and the APSA']]],
+ ['Early warning and crisis data',[['CrisisWatch','https://www.crisisgroup.org/crisiswatch',"Crisis Group's monthly conflict tracker"],['ACLED','https://acleddata.com/','Political violence and protest event data'],['IODA','https://ioda.inetintel.cc.gatech.edu/','Internet outage detection'],['GDACS','https://www.gdacs.org/','Global disaster alerts'],['ReliefWeb','https://reliefweb.int/','Humanitarian situation reports']]],
+ ['Elections',[['Africa Elects calendar','https://europe-elects.github.io/african-calendar/','The calendar behind the Elections tab'],['EISA election calendar','https://www.eisa.org/election-calendar/','Upcoming and past African elections']]],
+ ['Mediation and partners',[['UN DPPA','https://dppa.un.org/','UN political and peacebuilding affairs'],['CMI Martti Ahtisaari Peace Foundation','https://cmi.fi/','Mediation and dialogue support'],['European Peace Facility','https://www.eeas.europa.eu/eeas/european-peace-facility_en','EU instrument funding peace and security'],['Security Council Report','https://www.securitycouncilreport.org/','UN Security Council programme and analysis']]]
+];
+function refHTML(){
+  return '<div class="refs">'+REFS.map(([g,ls])=>`<h3 class="sh">${esc(g)}</h3>`+ls.map(([n,u,d])=>`<a href="${href(u)}" target="_blank" rel="noopener"><b>${esc(n)}</b><span>${esc(d)}</span><small>${esc(u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</small></a>`).join('')).join('')+'</div>';
+}
+async function loadElections(){
+  try{
+    const j=await getJSON('https://europe-elects.github.io/african-calendar/data.json',25000);
+    S.elec=(j.events||[]).map(e=>{const p=(e.p||[])[0]||{},iso=BY2[e.k];return iso&&p.d?{iso,cn:e.c||CO[iso].name,t:e.t||'',l:p.l||'',d:Date.parse(p.d+'T00:00:00Z'),ok:p.ok!==0}:null}).filter(e=>e&&Number.isFinite(e.d));
+    S.api.elec={ok:true,n:S.elec.length,at:Date.now(),upd:j.updated};
+  }catch(e){S.api.elec={ok:false,err:e.message}}
+}
+
 function watchHTML(){
   if(!S.topics.length)return `<p class="note">Add a topic above: a country, a crisis, a mission, a person or an institution.</p>`;
   return `<h3 class="wh">${esc(NAME)}'s watchlist</h3>`+S.topics.map(topic=>{
@@ -776,7 +976,7 @@ function watchHTML(){
     const w=S.web[topic],st=S.webState[topic],open=S.exp.has(topic);
     const web=w?w.arts.filter(a=>!hits.some(h=>h.u===a.u)):[];
     return `<section class="tp"><h3>${esc(topic)}<span>${hits.length} in the feeds${w?` · ${web.length} more on the web, 3 days`:''}</span></h3>`+
-      (hits.length?hits.slice(0,open?60:4).map(itemHTML).join(''):'<p class="note">Nothing in the current feeds.</p>')+
+      (hits.length?hits.slice(0,open?60:4).map(it=>itemHTML(it)).join(''):'<p class="note">Nothing in the current feeds.</p>')+
       `<h4>Across the web · ${S.key?'Google News':'GDELT'}</h4>`+
       (st==='loading'||st==='queued'?'<p class="note">Searching…</p>':'')+
       (st==='fail'?`<p class="note">The search service didn't answer. <button class="link" type="button" data-web="${esc(topic)}">Try again</button></p>`:'')+
@@ -790,18 +990,24 @@ function countryHTML(iso){
   const recent=news.filter(i=>i.d>=cut),sec=recent.filter(i=>i.sec).length;
   const hz=hzList(iso),net=outList(iso),ops=OPS.filter(o=>o[2]===iso),ev=S.events.filter(e=>e.iso===iso);
   const watching=S.topics.some(t=>norm(t)===norm(c.name));
-  return `<div class="cv"><button class="link" type="button" data-back="1">← Back to the feed</button>`+
+  const tp={gov:0,vio:0,pea:0,spi:0};for(const it of trigItems())if(it.c.includes(iso))for(const k of it.e)tp[k]++;
+  const recs=recsOf(iso),nextE=S.elec.filter(e=>e.iso===iso&&e.d>=Date.now()-864e5).sort((a,b)=>a.d-b.d).slice(0,3);
+  return `<div class="cv"><button class="link" type="button" data-back="1">← Back to the ${S.view==='erm'?'ERM view':'feed'}</button>`+
   `<h2>${esc(c.name)}</h2><span class="lbl">${esc(REG[c.reg])}</span><br>`+
   (SUSP[iso]?`<span class="flag">Suspended from the AU since ${esc(SUSP[iso])}</span>`:'')+
+  `<div id="ltBox">${localTimeHTML(iso)}</div>`+
   `<div class="acts"><button class="ghost" type="button" data-zoom="${iso}">Zoom to</button><button class="${watching?'ghost':'cta'}" type="button" data-watch="${esc(c.name)}">${watching?'On the watchlist':'Add to watchlist'}</button></div>`+
   `<div class="nums"><div><b>${recent.length}</b><span>Headlines 48h</span></div><div><b class="${sec?'hot':''}">${sec}</b><span>Security</span></div><div><b>${S.evC[iso]||0}</b><span>Event reports 24h</span></div><div><b>${net.length}</b><span>Net signals 7d</span></div></div>`+
+  `<h3>ERM trigger signals · 72 h</h3><div class="tpf">${Object.entries(TRIG).map(([k,d])=>`<button type="button" data-cell="${iso}|${k}" style="border-color:rgba(${d.rgb},.45)"><b>${tp[k]}</b><span style="color:rgb(${d.rgb})">${esc(d.s)}</span></button>`).join('')}</div>`+
+  `<h3>Regional bodies</h3><div class="rb">${recs.map(r=>`<span class="tag">${esc(r)}</span>`).join('')}${!recs.length&&!RECNOTE[iso]?'<span class="note">Not in ECOWAS, ECCAS, EAC, IGAD, SADC, COMESA or AMU</span>':''}</div>${RECNOTE[iso]?`<p class="note">${esc(RECNOTE[iso])}</p>`:''}`+
+  (nextE.length?`<h3>Next elections</h3><ul>${nextE.map(e=>`<li>${e.ok?esc(new Date(e.d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})):esc(new Date(e.d).toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'}))+', date not set'} · ${esc(ELT(e.t))}${e.cn!==c.name?` (${esc(e.cn)})`:''}</li>`).join('')}</ul>`:'')+
   `<p class="wk" id="wk">Loading summary…</p>`+
   (ops.length?`<h3>Peace operations and UN offices</h3><ul>${ops.map(o=>`<li><b>${esc(o[0])}</b> · ${esc(o[1])}${o[6]?`<small>${esc(o[6])}</small>`:''}</li>`).join('')}</ul>`:'')+
   (ev.length?`<h3>Conflict and unrest hotspots · GDELT 24h</h3><ul>${ev.slice(0,6).map(e=>`<li>${esc(ROOTN[e.type])} · ${esc(e.place)}<small>${num(e.n)} reports · ${num(e.m)} mentions</small></li>`).join('')}</ul>`:'')+
   (hz.length?`<h3>Disaster alerts</h3><ul>${hz.map(h=>`<li><span class="lv ${h.alert}">${h.alert}</span> · ${esc(h.name)}${h.url?` · <a href="${href(h.url)}" target="_blank" rel="noopener">report</a>`:''}</li>`).join('')}</ul>`:'')+
   (net.length?`<h3>Internet disruption signals</h3><ul>${net.slice(0,6).map(e=>`<li>${esc(when(e.start))} · ${Math.max(1,Math.round(e.dur/3600))} h<small>${esc(NETSRC[e.src]||e.src)}</small></li>`).join('')}</ul>`:'')+
   `<h3>Headlines naming ${esc(c.name)}</h3>`+
-  (news.length?news.slice(0,80).map(itemHTML).join(''):'<p class="note">No headlines in the current feeds.</p>')+'</div>';
+  (news.length?news.slice(0,80).map(it=>itemHTML(it,{trig:S.view==='erm'})).join(''):'<p class="note">No headlines in the current feeds.</p>')+'</div>';
 }
 const wikiCache={};
 async function fillWiki(iso){
@@ -819,7 +1025,7 @@ function selectCountry(iso){
   if(!wide())$('.news').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function stats(){
-  const day=Date.now()-24*HOUR,d=S.items.filter(i=>i.d>=day);
+  const day=Date.now()-24*HOUR,d=general().filter(i=>i.d>=day);
   $('#s1').textContent=S.items.length?d.length:'–';
   $('#s2').textContent=S.items.length?d.filter(i=>i.sec).length:'–';
   const top=Object.entries(S.att).sort((a,b)=>b[1]-a[1])[0];
@@ -841,10 +1047,11 @@ function openSources(){
   const st=(k)=>{const s=S.api[k];return s?(s.ok?(s.n!=null?`${s.n} in Africa`:'loaded'):s.err):'not loaded yet'};
   $('#dlgBody').innerHTML=`<div class="top"><h2>Sources and settings</h2><button class="ghost" type="button" data-close="1">Close</button></div>`+
   `<h3>News feeds</h3><ul>${FEEDS.map(f=>{const s=S.feedStat[f[0]];return row(s?s.ok:null,f[1],s?(s.ok?`${s.n} items`:s.err):'not loaded yet')}).join('')}</ul>`+
-  `<h3>Map data</h3><ul>${row(S.api.ev?S.api.ev.ok:null,'GDELT conflict events',st('ev'))}${row(S.api.air?S.api.air.ok:null,'adsb.lol military aircraft',st('air'))}${row(S.api.gdacs?S.api.gdacs.ok:null,'GDACS disaster alerts',st('gdacs'))}${row(S.api.usgs?S.api.usgs.ok:null,'USGS earthquakes',st('usgs'))}${row(S.api.ioda?S.api.ioda.ok:null,'IODA internet outages',st('ioda'))}${row(S.api.geo?S.api.geo.ok:null,'Natural Earth borders',st('geo'))}<li><span class="dot"></span>Wikipedia country summaries</li><li><span class="dot"></span>${S.key?'Google News':'GDELT'} watchlist search</li></ul>`+
+  `<h3>Map data</h3><ul>${row(S.api.ev?S.api.ev.ok:null,'GDELT conflict events',st('ev'))}${row(S.api.air?S.api.air.ok:null,'adsb.lol military aircraft',st('air'))}${row(S.api.gdacs?S.api.gdacs.ok:null,'GDACS disaster alerts',st('gdacs'))}${row(S.api.usgs?S.api.usgs.ok:null,'USGS earthquakes',st('usgs'))}${row(S.api.ioda?S.api.ioda.ok:null,'IODA internet outages',st('ioda'))}${row(S.api.geo?S.api.geo.ok:null,'Natural Earth borders',st('geo'))}${row(S.api.elec?S.api.elec.ok:null,'Africa Elects election calendar',S.api.elec?(S.api.elec.ok?`${S.api.elec.n} elections`:S.api.elec.err):'not loaded yet')}<li><span class="dot"></span>Wikipedia country summaries</li><li><span class="dot"></span>${S.key?'Google News':'GDELT'} watchlist search</li></ul>`+
   `<h3>How it works</h3><p>Every 30 minutes a GitHub Action reads the news feeds, the last 24 hours of GDELT conflict and unrest events in Africa, and military aircraft positions from adsb.lol, then republishes this site. Disaster alerts, earthquakes, internet outages and country summaries load straight from their sources when the page opens. If the server copy is missing or stale, the page reads the feeds itself through rss2json.</p>`+
   `<p>Country shading counts headlines that name each country, so it shows coverage, not events. GDELT events are machine-coded from news reports and can misplace or double-count; open the linked articles before relying on one. Military aircraft only appear when they broadcast ADS-B and a volunteer receiver hears them, which leaves large gaps over Africa.</p>`+
-  `<p>Peace operations, AU suspensions and regional bodies are fixed in the page and current as of December 2026. Design inspired by ShadowBroker (AGPL-3.0).</p>`+
+  `<p>The ERM view sorts African headlines into four trigger domains (governance and elections, political violence, peace processes, cross-border spillover) and flags AU, REC, UN and EU response activity, using keyword rules in English and French. It points to stories worth reading; it doesn't score risk.</p>`+
+  `<p>Peace operations, AU suspensions, REC membership and regional bodies are fixed in the page and current as of December 2026. Design inspired by ShadowBroker (AGPL-3.0).</p>`+
   `<h3>rss2json key (optional)</h3><p>A free key from rss2json.com raises the feed limits and switches watchlist search to Google News.</p>`+
   `<form class="add" id="keyForm"><input class="inp" id="keyIn" type="text" autocomplete="off" placeholder="Paste key" value="${esc(S.key)}" aria-label="rss2json API key"><button class="cta" type="submit">Save</button></form>`;
   const d=$('#dlg');if(d.showModal)d.showModal();else d.setAttribute('open','');
@@ -853,8 +1060,9 @@ $('#dlg').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.ta
 $('#dlg').addEventListener('submit',e=>{e.preventDefault();S.key=$('#keyIn').value.trim();store.set('key',S.key);$('#dlg').close();S.web={};refresh()});
 
 /* ---------- events ---------- */
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;S.country=null;store.set('tab',S.tab);renderTabs();renderList();paint();$('#body').scrollTop=0});
-$('#regions').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='secBtn')S.sec=!S.sec;else S.region=b.dataset.r;renderTabs();renderList()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(S.view==='erm'){S.etab=b.dataset.tab;store.set('etab',S.etab)}else{S.tab=b.dataset.tab;store.set('tab',S.tab)}S.country=null;renderTabs();renderList();paint();$('#body').scrollTop=0});
+$('#view').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===S.view&&!S.country)return;S.view=b.dataset.v;store.set('view',S.view);S.country=null;renderTabs();renderList();paint();renderLayers();$('#body').scrollTop=0});
+function toERM(iso,dom){S.view='erm';S.etab='trig';S.ecty=iso||'';S.edom=dom||'';S.country=null;store.set('view','erm');store.set('etab','trig');renderTabs();renderList();paint();renderLayers();$('#body').scrollTop=0}
 $('#q').addEventListener('input',e=>{S.q=e.target.value;renderList()});
 $('#addTopic').addEventListener('submit',e=>{e.preventDefault();const v=$('#topicIn').value.trim().replace(/\s+/g,' ');if(v.length<2)return;if(!S.topics.some(t=>norm(t)===norm(v))){S.topics.unshift(v);store.set('topics',S.topics);webQueue(v)}$('#topicIn').value='';renderTabs();renderList();renderCounts()});
 $('#topicChips').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;S.topics=S.topics.filter(t=>t!==b.dataset.rm);store.set('topics',S.topics);renderTabs();renderList();renderCounts()});
@@ -863,7 +1071,14 @@ $('#refresh').addEventListener('click',()=>refresh());
 $('#srcBtn').addEventListener('click',openSources);
 $('#body').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.iso)selectCountry(t.dataset.iso);
+  if(t.dataset.r!==undefined){S.region=t.dataset.r;renderTabs();renderList()}
+  else if(t.dataset.sec){S.sec=!S.sec;renderTabs();renderList()}
+  else if(t.dataset.afo){S.afOnly=!S.afOnly;renderTabs();renderList()}
+  else if(t.dataset.cell){const [iso,dom]=t.dataset.cell.split('|');if(S.view==='erm'&&!S.country&&S.ecty===iso&&S.edom===dom)toERM('','');else toERM(iso,dom)}
+  else if(t.dataset.dom!==undefined){if(S.view!=='erm'||S.country)toERM(S.ecty,t.dataset.dom);else{S.edom=S.edom===t.dataset.dom?'':t.dataset.dom;renderTabs();renderList()}}
+  else if(t.dataset.ecty!==undefined){S.ecty=t.dataset.ecty&&S.ecty!==t.dataset.ecty?t.dataset.ecty:'';renderTabs();renderList()}
+  else if(t.dataset.actg){S.actg=t.dataset.actg;renderTabs();renderList()}
+  else if(t.dataset.iso)selectCountry(t.dataset.iso);
   else if(t.dataset.back){S.country=null;renderTabs();renderList();paint()}
   else if(t.dataset.zoom){const ls=byIso[t.dataset.zoom]||[];const b=L.latLngBounds([]);ls.forEach(l=>b.extend(l.getBounds?l.getBounds():l.getLatLng()));if(b.isValid())map.flyToBounds(b,Object.assign({maxZoom:7},pad()))}
   else if(t.dataset.watch){const v=t.dataset.watch;if(!S.topics.some(x=>norm(x)===norm(v))){S.topics.unshift(v);store.set('topics',S.topics);webQueue(v)}renderTabs();renderList();renderCounts()}
@@ -871,6 +1086,8 @@ $('#body').addEventListener('click',e=>{
   else if(t.dataset.exp){const k=t.dataset.exp;S.exp.has(k)?S.exp.delete(k):S.exp.add(k);renderList()}
   else if(t.dataset.src)openSources();
 });
+
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'){const a=t.closest('.ci');if(a)a.remove()}},true);
 
 /* ---------- refresh cycle ---------- */
 let busy=false;
@@ -884,14 +1101,15 @@ async function refresh(){
     loadAir().then(()=>{renderLayers()}),
     loadHazards().then(after),
     loadQuakes().then(()=>renderLayers()),
-    loadOutages().then(after)
+    loadOutages().then(after),
+    (S.elec.length?Promise.resolve():loadElections()).then(()=>{renderCounts();if(S.view==='erm'||S.country)renderList()})
   ]);
   busy=false;$('#refresh').disabled=false;updLine();
   for(const t of S.topics)webQueue(t);
 }
 
 /* ---------- boot ---------- */
-greet();clocks();setInterval(()=>{clocks();greet()},3e4);
+greet();clocks();setInterval(()=>{clocks();greet();const lt=$('#ltBox');if(lt&&S.country)lt.innerHTML=localTimeHTML(S.country)},3e4);
 if(!wide()||innerHeight<1000)$('#lyr').removeAttribute('open');
 setBase(S.base);
 renderLayers();applyLayers();
@@ -899,7 +1117,7 @@ renderTabs();renderList();renderCounts();stats();signals();updLine();
 loadGeo();
 refresh();
 setInterval(refresh,(HOSTED?10:20)*6e4);
-setInterval(()=>{if(!S.country&&S.tab!=='watch')renderList();renderCounts()},6e4);
+setInterval(()=>{if(!S.country&&!(S.view==='feed'&&S.tab==='watch')&&!(S.view==='erm'&&S.etab==='ref'))renderList();renderCounts()},6e4);
 }
 </script>
 </body>

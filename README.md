@@ -1,6 +1,6 @@
 # Continental Watch
 
-A live, open-source map of Africa built for Alex: news from 25 African and international outlets, GDELT conflict and unrest events, military aircraft, disaster alerts, earthquakes, internet disruptions, AU suspensions, peace operations and a personal watchlist.
+A live, open-source map of Africa built for Alex: an ERM view (trigger signals, AU/REC response, elections, analysis), news from 34 feeds including The Economist, NYT and Al Jazeera tabs, GDELT conflict and unrest events, military aircraft, disaster alerts, earthquakes, internet disruptions, AU suspensions, peace operations and a personal watchlist.
 
 **Live site:** https://nbehabtu.github.io/continental-watch/
 
@@ -14,7 +14,8 @@ A live, open-source map of Africa built for Alex: news from 25 African and inter
 ## Updating
 
 - **News feeds:** edit the `FEEDS` list in `index.html` (one feed per line). The fetch script reads the same list.
-- **AU suspensions, peace operations, regional bodies:** edit `SUSP`, `OPS` and `RECS` in `index.html`. They are fixed, current as of December 2026.
+- **AU suspensions, peace operations, regional bodies, REC membership:** edit `SUSP`, `OPS`, `RECS`, `RECM` and `RECNOTE` in `index.html`.
+- **ERM trigger keywords:** edit `TRIG` (domains) and `ACT` (responders) in `index.html`. They are fixed, current as of December 2026.
 - **Starter watchlist:** edit `STARTER` in `index.html`. Topics Alex adds are saved in his browser.
 - **Run now:** Actions tab → "Refresh data and publish" → Run workflow.
 
