@@ -526,8 +526,8 @@ const ACT=[['AU',W("african union|union africaine|au commission|peace and securi
 const RESPONDERS=new Set(['AU','ECOWAS','IGAD','SADC','EAC','ECCAS','COMESA']);
 const ACTG={AU:a=>a.includes('AU'),RECs:a=>a.some(x=>['ECOWAS','IGAD','SADC','EAC','ECCAS','COMESA'].includes(x)),UN:a=>a.includes('UN'),EU:a=>a.includes('EU'),Mediation:a=>a.includes('Mediation')||a.includes('Envoy')};
 const ANALYSIS=new Set(['amani','crisisgroup','scr','peaceau','dppa','cmi']);
-const OUTLET={eco:f=>f.startsWith('eco_'),nyt:f=>f==='nyt'||f==='nyt_world',aj:f=>f==='aljazeera'};
-const OUTHOST={eco:'economist.com',nyt:'nytimes.com',aj:'aljazeera.com'};
+const OUTLET={eco:f=>f.startsWith('eco_'),nyt:f=>f==='nyt'||f==='nyt_world',aj:f=>f==='aljazeera',bbc:f=>f==='bbc'||f==='bbc_world'};
+const OUTHOST={eco:'economist.com',nyt:'nytimes.com',aj:'aljazeera.com',bbc:'bbc.com'};
 
 /* ---------- country detection in text ---------- */
 const BLOCK=['papua new guinea','new guinea','gulf of guinea','guinea pig','guinea pigs','guinea fowl','congo basin','congo river','niger river'];
@@ -840,7 +840,7 @@ async function webRun(){
 }
 
 /* ---------- side panel ---------- */
-const VIEWS={feed:[['af','African press'],['in','International'],['watch','Watchlist'],['eco','Economist'],['nyt','NYT'],['aj','Al Jazeera']],erm:[['trig','Triggers'],['resp','Response'],['elec','Elections'],['anal','Analysis'],['ref','References']]};
+const VIEWS={feed:[['af','African press'],['in','International'],['watch','Watchlist'],['eco','Economist'],['nyt','NYT'],['aj','Al Jazeera'],['bbc','BBC']],erm:[['trig','Triggers'],['resp','Response'],['elec','Elections'],['anal','Analysis'],['ref','References']]};
 const REGIONS=['All','North','West','Central','East','Southern'];
 const topicsFor=it=>S.topics.filter(t=>matchT(t,it.t+' '+it.x));
 const ctyTags=c=>c.map(i=>`<button class="tag" type="button" data-iso="${i}">${esc(CO[i].name)}</button>`).join('');
@@ -909,7 +909,7 @@ function renderCounts(){
   set('af',S.items.filter(i=>i.k&&i.g==='af'&&i.d>=day).length);
   set('in',S.intl==='world'?worldItems().filter(i=>i.d>=day).length:S.items.filter(i=>i.k&&i.g==='in'&&i.d>=day).length);
   set('watch',S.items.filter(it=>it.d>=day&&topicsFor(it).length).length);
-  for(const k of ['eco','nyt','aj'])set(k,outletItems(k).filter(i=>i.d>=day).length);
+  for(const k of ['eco','nyt','aj','bbc'])set(k,outletItems(k).filter(i=>i.d>=day).length);
   set('trig',trigItems().length);set('resp',respItems().length);set('elec',upcomingElec(90).length);set('anal',analItems().length);
 }
 function renderCtrls(){
