@@ -870,13 +870,13 @@ const general=()=>S.items.filter(it=>it.k);
 const worldItems=()=>S.items.filter(it=>it.g==='w');
 const OUTL={bbc:'BBC',guardian:'The Guardian',nyt:'NYT',aljazeera:'Al Jazeera',f24:'France 24',sky:'Sky News',dw:'DW',npr:'NPR',wapo:'Washington Post',un:'UN News',eco:'The Economist'};
 const outletOf=f=>f.replace(/_.*/,'');
-const STOP=new Set('this that with from after over amid says said into about against their they them what when where which while will would could should been have than more most also just back first last year years week weeks days live latest news report reports video watch world update updates people country countries government minister president leader leaders official officials state states could amid make makes made take takes says call calls plan plans urges urge probe probes alleged allegedly authorities warns warn calls amid says talks deal deals dies dead kills killed attack attacks police case cases court group groups help seeks seek face faces'.split(' '));
-const tokens=t=>[...new Set(norm(t).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>=4&&!STOP.has(w)))];
+const STOP=new Set('this that with from after over amid says said into about against their they them what when where which while will would could should been have than more most also just back first last year years week weeks days live latest news report reports video watch world update updates people country countries government minister president leader leaders official officials state states could amid make makes made take takes says call calls plan plans urges urge probe probes alleged allegedly authorities warns warn calls says case cases group groups help seeks seek face faces'.split(' '));
+const tokens=t=>[...new Set(norm(t).replace(/cease-fire/g,'ceasefire').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>=4&&!STOP.has(w)).map(w=>w.length>5?w.replace(/(ies|es|s)$/,m=>m==='ies'?'y':''):w))];
 /* group world headlines that share key words; stories several outlets carry rise to the top */
 function topStories(){
   const cut=Date.now()-18*HOUR,list=worldItems().filter(it=>it.d>=cut).sort((a,b)=>b.d-a.d),cl=[];
   for(const it of list){const tk=tokens(it.t);if(tk.length<2)continue;let best=null,bs=0;
-    for(const c of cl){let n=0;for(const w of tk)if(c.tk.has(w))n++;if(n>=2&&n/Math.min(tk.length,c.n)>=.5&&n>bs){best=c;bs=n}}
+    for(const c of cl){let n=0;for(const w of tk)if(c.tk.has(w))n++;if(n>=2&&n/Math.min(tk.length,c.n)>=.34&&n>bs){best=c;bs=n}}
     if(best)best.items.push(it);else cl.push({items:[it],tk:new Set(tk),n:tk.length})}
   /* rank by how many outlets carry the story, with security and political stories ahead of soft news */
   for(const c of cl){c.out=[...new Set(c.items.map(i=>outletOf(i.f)))];const hard=c.items.some(i=>i.sec||TRIG.gov.re.test(norm(i.t+' '+i.x)));c.score=c.out.length+(hard?1.5:0)}
